@@ -67,7 +67,7 @@ This builds the `Dockerfile` (Next.js standalone server) and runs it next to Pos
 ### Checks before you push
 
 ```powershell
-npm test          # 93 tests (+1 that needs TEST_DATABASE_URL)
+npm test          # unit tests; Postgres ones run when TEST_DATABASE_URL is set
 npm run eval:qa   # search quality report
 npm run lint      # type check
 npm run build     # production build
@@ -161,3 +161,5 @@ For local testing make a second OAuth App with callback `http://localhost:3000/a
 ## 5. Scaling (later)
 
 When several people import at once, move jobs out of the web process: insert into `index_jobs`, and run a worker loop that claims jobs with `select ... for update skip locked`. The pipeline function (`importRepo` in `lib/import/run.ts`) does not need to change.
+
+Request limits per client address (`lib/ratelimit.ts`): 10 imports and 60 questions an hour, 30 Explore searches a minute, 5 listings an hour. They live in the process's memory and read the address from `x-real-ip` (or the last `x-forwarded-for` entry), so run behind one proxy such as Vercel, Render or nginx. With several instances, move the counts to Postgres or Redis.

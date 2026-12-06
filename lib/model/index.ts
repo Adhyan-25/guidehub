@@ -44,7 +44,7 @@ export interface Excerpt {
 export interface ModelProvider {
   name: string;
   model: string;
-  writeGuide(input: { repo: string; heuristics: string; excerpts: Excerpt[] }): Promise<GuideText>;
+  writeGuide(input: { repo: string; heuristics: string; excerpts: Excerpt[]; signal?: AbortSignal }): Promise<GuideText>;
   answer(input: { repo: string; question: string; excerpts: Excerpt[] }): Promise<AnswerOut>;
 }
 

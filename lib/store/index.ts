@@ -3,7 +3,7 @@
 
 import "server-only";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chunkRepo, hybridRetrieve, rankChunks, tokenize, type Chunk, type Hit } from "../search";
 import { findHelpSpots } from "../contribute";
@@ -96,15 +96,51 @@ export function summarize(r: Repo): RepoSummary {
 
 const SAFE_SLUG = /^[a-z0-9._-]+--[a-z0-9._-]+$/;
 
+/** Write to a temp file, then rename over the target: a reader or a crash never sees half a file. */
+async function writeAtomic(path: string, data: string) {
+  const tmp = `${path}.${process.pid}.${Date.now()}.tmp`;
+  await writeFile(tmp, data);
+  await rename(tmp, path);
+}
+
+const isMissing = (e: unknown) => (e as NodeJS.ErrnoException)?.code === "ENOENT";
+
+/** A job still "running" this long after it started died with its process (restart, deploy, serverless cut-off). */
+const STALE_JOB_MS = 7 * 60_000; // longer than the longest import timeout in lib/import/run.ts
+
+export function settleStaleJob(job: Job, now = Date.now()): Job {
+  if (job.status !== "running" || now - Date.parse(job.startedAt) < STALE_JOB_MS) return job;
+  const error = "The import was interrupted. Try again.";
+  return { ...job, status: "failed", error, message: error };
+}
+
 // ---------- file store ----------
 
 class FileStore implements Store {
   kind = "file" as const;
   private jobs = new Map<string, Job>();
+  /** Listing saves run one at a time, so two at once can't overwrite each other. */
+  private listingLock: Promise<void> = Promise.resolve();
   constructor(private dir: string) {}
 
   private async ensure() {
     await mkdir(join(this.dir, "repos"), { recursive: true });
+    await mkdir(join(this.dir, "summaries"), { recursive: true });
+  }
+  private summaryPath(slug: string) {
+    return join(this.dir, "summaries", `${slug}.json`);
+  }
+  /** Small per-guide summary, so listing guides doesn't parse every full guide. Built on demand for older data. */
+  private async summary(slug: string): Promise<RepoSummary | null> {
+    try {
+      return JSON.parse(await readFile(this.summaryPath(slug), "utf8")) as RepoSummary;
+    } catch {
+      const repo = await this.getRepo(slug);
+      if (!repo) return null;
+      const s = summarize(repo);
+      await writeAtomic(this.summaryPath(slug), JSON.stringify(s)).catch(() => {});
+      return s;
+    }
   }
   async getRepo(slug: string) {
     if (!SAFE_SLUG.test(slug)) return null;
@@ -116,16 +152,14 @@ class FileStore implements Store {
   }
   async saveRepo(repo: Repo) {
     await this.ensure();
-    await writeFile(join(this.dir, "repos", `${repo.slug}.json`), JSON.stringify(repo));
+    await writeAtomic(join(this.dir, "repos", `${repo.slug}.json`), JSON.stringify(repo));
+    await writeAtomic(this.summaryPath(repo.slug), JSON.stringify(summarize(repo)));
   }
   async listRepos() {
     await this.ensure();
-    const names = (await readdir(join(this.dir, "repos"))).filter((n) => n.endsWith(".json"));
-    const repos = await Promise.all(names.map((n) => this.getRepo(n.slice(0, -5))));
-    return repos
-      .filter((r): r is Repo => !!r)
-      .map(summarize)
-      .sort((a, b) => b.analyzedAt.localeCompare(a.analyzedAt));
+    const names = (await readdir(join(this.dir, "repos"))).filter((n) => n.endsWith(".json") && SAFE_SLUG.test(n.slice(0, -5)));
+    const repos = await Promise.all(names.map((n) => this.summary(n.slice(0, -5))));
+    return repos.filter((r): r is RepoSummary => !!r).sort((a, b) => b.analyzedAt.localeCompare(a.analyzedAt));
   }
   async saveJob(job: Job) {
     this.jobs.set(job.id, { ...job });
@@ -137,12 +171,16 @@ class FileStore implements Store {
     return { engine: "hybrid", hits: hybridRetrieve(repo, question, k) };
   }
   async listListings(): Promise<Listing[]> {
+    let text: string;
     try {
-      const all = JSON.parse(await readFile(join(this.dir, "listings.json"), "utf8")) as Listing[];
-      return all.sort((a, b) => b.addedAt.localeCompare(a.addedAt));
-    } catch {
-      return [];
+      text = await readFile(join(this.dir, "listings.json"), "utf8");
+    } catch (e) {
+      if (isMissing(e)) return [];
+      throw e;
     }
+    // A file that doesn't parse throws instead of reading as empty: the next save would wipe every listing.
+    const all = JSON.parse(text) as Listing[];
+    return all.sort((a, b) => b.addedAt.localeCompare(a.addedAt));
   }
   private kvPath(ns: KvNamespace, key: string) {
     return join(this.dir, "kv", ns, `${createHash("sha256").update(key).digest("hex").slice(0, 40)}.json`);
@@ -161,12 +199,16 @@ class FileStore implements Store {
       return;
     }
     await mkdir(join(this.dir, "kv", ns), { recursive: true });
-    await writeFile(p, JSON.stringify(value));
+    await writeAtomic(p, JSON.stringify(value));
   }
   async saveListing(l: Listing) {
-    await this.ensure();
-    const all = (await this.listListings()).filter((x) => x.slug !== l.slug);
-    await writeFile(join(this.dir, "listings.json"), JSON.stringify([l, ...all], null, 1));
+    const run = this.listingLock.then(async () => {
+      await this.ensure();
+      const all = (await this.listListings()).filter((x) => x.slug !== l.slug);
+      await writeAtomic(join(this.dir, "listings.json"), JSON.stringify([l, ...all], null, 1));
+    });
+    this.listingLock = run.catch(() => {});
+    return run;
   }
 }
 
@@ -220,15 +262,20 @@ class PgStore implements Store {
       if (rewrite) await c.query(`delete from files where repository_id = $1 and path = any($2::text[])`, [id, [...rewrite]]);
       else await c.query(`delete from files where repository_id = $1`, [id]);
       const files = rewrite ? repo.files.filter((f) => rewrite.has(f.path)) : repo.files;
-      const fileIds = new Map<string, number>();
-      for (const f of files) {
-        const hash = createHash("sha1").update(f.content).digest("hex");
-        const ins = await c.query(
-          `insert into files (repository_id, path, language, content_hash, size, content) values ($1,$2,$3,$4,$5,$6) returning id`,
-          [id, f.path, f.language, hash, Buffer.byteLength(f.content), f.content],
-        );
-        fileIds.set(f.path, ins.rows[0].id);
-      }
+      // One statement for all files (a round trip per file is seconds on a hosted database).
+      const ins = await c.query(
+        `insert into files (repository_id, path, language, content_hash, size, content)
+         select $1, * from unnest($2::text[], $3::text[], $4::text[], $5::int[], $6::text[]) returning id, path`,
+        [
+          id,
+          files.map((f) => f.path),
+          files.map((f) => f.language),
+          files.map((f) => createHash("sha1").update(f.content).digest("hex")),
+          files.map((f) => Buffer.byteLength(f.content)),
+          files.map((f) => f.content),
+        ],
+      );
+      const fileIds = new Map<string, number>(ins.rows.map((r) => [r.path as string, r.id as number]));
       const chunks = chunkRepo({ ...repo, files });
       for (let i = 0; i < chunks.length; i += 500) {
         const batch = chunks.slice(i, i + 500);
@@ -252,6 +299,8 @@ class PgStore implements Store {
          on conflict (repository_id, commit_sha) do update set guide = excluded.guide, created_at = now()`,
         [id, repo.commitSha, guide],
       );
+      // Only the guide at the analyzed commit is ever read.
+      await c.query(`delete from guides where repository_id = $1 and commit_sha <> $2`, [id, repo.commitSha]);
       await c.query("commit");
     } catch (e) {
       await c.query("rollback");
@@ -355,7 +404,7 @@ class PgStore implements Store {
     const r = await pool.query(`select * from index_jobs where id = $1`, [id]);
     if (!r.rowCount) return null;
     const x = r.rows[0];
-    return {
+    return settleStaleJob({
       id: x.id,
       owner: x.owner,
       name: x.name,
@@ -367,7 +416,7 @@ class PgStore implements Store {
       repoSlug: x.repository_slug ?? undefined,
       startedAt: new Date(x.started_at).toISOString(),
       finishedAt: x.finished_at ? new Date(x.finished_at).toISOString() : undefined,
-    } satisfies Job;
+    } satisfies Job);
   }
 }
 

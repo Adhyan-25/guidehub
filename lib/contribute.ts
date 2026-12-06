@@ -3,6 +3,7 @@
 // Pure and client-safe: runs on the server at import time and in the static preview.
 
 import { fileLines } from "./cite";
+import { isTestPath } from "./import/filter";
 import { retrieve } from "./search";
 import type { Citation, Repo, RepoFile } from "./types";
 
@@ -31,10 +32,8 @@ export interface Issue {
 
 const CODE_LANGS = new Set(["TypeScript", "JavaScript", "Python", "Go", "Rust", "Java", "Kotlin", "Ruby", "PHP", "C", "C++", "C#", "Swift"]);
 const MARKER = /(?:\/\/|#|\/\*|\*|--|<!--)\s*(TODO|FIXME|HACK|XXX|BUG)\b[:(\s-]*(.*)$/;
-const TEST_PATH = /(^|\/)(test|tests|__tests__|spec|testdata|test-d)\/|[._-](test|spec)\.[a-z]+$|_test\.go$|(^|\/)test_[^/]+\.py$/i;
 const VENDORED = /(^|\/)(vendor|third_party|fixtures?|examples?|docs?|site)\//i;
 
-export const isTestPath = (p: string) => TEST_PATH.test(p);
 
 function isSource(f: RepoFile) {
   return CODE_LANGS.has(f.language) && !isTestPath(f.path) && !VENDORED.test(f.path) && !/\.d\.ts$|\.config\.[cm]?[jt]s$/.test(f.path);

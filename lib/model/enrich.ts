@@ -52,10 +52,10 @@ function heuristicFacts(repo: Repo): string {
 }
 
 /** Returns a copy of the guide with model-written text merged in. Throws ModelError on failure. */
-export async function enrichGuide(repo: Repo): Promise<Repo> {
+export async function enrichGuide(repo: Repo, signal?: AbortSignal): Promise<Repo> {
   const provider = await getProvider();
   if (!provider) return repo;
-  const g = await provider.writeGuide({ repo: `${repo.owner}/${repo.name}`, heuristics: heuristicFacts(repo), excerpts: guideExcerpts(repo) });
+  const g = await provider.writeGuide({ repo: `${repo.owner}/${repo.name}`, heuristics: heuristicFacts(repo), excerpts: guideExcerpts(repo), signal });
 
   const modText = new Map(g.modules.map((m) => [m.id, m.summary.trim()]));
   const teach = new Map(g.readingPath.map((s) => [s.path, s.teaches.trim()]));

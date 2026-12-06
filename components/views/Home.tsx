@@ -6,6 +6,7 @@ import { SAMPLES, findSample } from "@/lib/samples";
 import type { Repo } from "@/lib/types";
 import { STATIC_PREVIEW, useGuide, type RepoSummary } from "../state";
 import { useAuth } from "../account";
+import { pollJob } from "../live";
 import { Reveal } from "../reveal";
 import { Chip, CodeArt, Icon, SectionTitle, fmtDate } from "../ui";
 import { AddRepoDialog, DirectoryGrid, useDirectory } from "./Directory";
@@ -101,24 +102,17 @@ export function HomeView() {
       if (!body.job) throw new Error(body.error ?? "The import could not start.");
       const id = body.job.id;
       setJob({ label, view: body.job });
-      timer.current = setInterval(async () => {
-        try {
-          const r = await fetch(`/api/jobs/${id}`, { cache: "no-store" });
-          const j = ((await r.json()) as { job?: JobView }).job;
-          if (!j) throw new Error("The import job was lost. Try again.");
+      timer.current = pollJob<JobView>(
+        id,
+        (j) => {
           setJob({ label, view: j });
-          if (j.status === "done" && j.repoSlug) {
-            if (timer.current) clearInterval(timer.current);
-            void finish(j.repoSlug);
-          } else if (j.status === "failed") {
-            if (timer.current) clearInterval(timer.current);
-          }
-        } catch (err) {
-          if (timer.current) clearInterval(timer.current);
+          if (j.status === "done" && j.repoSlug) void finish(j.repoSlug);
+        },
+        (text) => {
           setJob(null);
-          setMsg({ tone: "error", text: err instanceof Error ? err.message : "Lost contact with the server." });
-        }
-      }, 700);
+          setMsg({ tone: "error", text });
+        },
+      );
     } catch (err) {
       setJob(null);
       setMsg({ tone: "error", text: err instanceof Error ? err.message : "The import could not start." });

@@ -3,6 +3,7 @@
 // code-aware tokens, and answers only ever cite chunks that were actually retrieved.
 
 import { fileLines, isValidCitation, resolveCite } from "./cite";
+import { isTestPath } from "./import/filter";
 import type { Answer, Citation, Repo } from "./types";
 import { buildVectorIndex, vectorSearch, type VectorIndex } from "./vector";
 
@@ -79,11 +80,28 @@ interface Index {
   pathToks: Set<string>[];
 }
 
-const indexCache = new WeakMap<Repo, Index>();
+/**
+ * Indexes are cached by slug + commit, not by object: the server loads a fresh Repo object on every
+ * request, so an object-keyed cache never hit and every question rebuilt the whole index.
+ * The same commit always has the same indexed files. Keeps the most recently used few.
+ */
+function cached<T>(cache: Map<string, T>, repo: Repo, build: () => T): T {
+  const key = `${repo.slug}@${repo.commitSha}`;
+  let v = cache.get(key);
+  if (v !== undefined) cache.delete(key);
+  else v = build();
+  cache.set(key, v);
+  if (cache.size > 8) cache.delete(cache.keys().next().value!);
+  return v;
+}
+
+const indexCache = new Map<string, Index>();
 
 function buildIndex(repo: Repo): Index {
-  const hit = indexCache.get(repo);
-  if (hit) return hit;
+  return cached(indexCache, repo, () => buildIndexNow(repo));
+}
+
+function buildIndexNow(repo: Repo): Index {
   const chunks = chunkRepo(repo);
   const df = new Map<string, number>();
   const tf = chunks.map((c) => {
@@ -100,7 +118,6 @@ function buildIndex(repo: Repo): Index {
     df,
     pathToks: chunks.map((c) => new Set(tokenize(c.path))),
   };
-  indexCache.set(repo, idx);
   return idx;
 }
 
@@ -108,8 +125,7 @@ function buildIndex(repo: Repo): Index {
 export function kindWeight(path: string, q: Set<string>): number {
   const p = path.toLowerCase();
   if (/(^|\/)(\.github|\.circleci)\//.test(p)) return 0.5;
-  const isTest = /(^|\/)(test|tests|__tests__|spec)\/|[._-](test|spec)\.|_test\.go$/.test(p);
-  if (isTest) return q.has("test") ? 1 : 0.6;
+  if (isTestPath(p)) return q.has("test") ? 1 : 0.6;
   const isDoc = /\.(md|mdx|rst|txt)$/.test(p) || /(^|\/)(docs?|site)\//.test(p);
   if (isDoc) return q.has("doc") || q.has("readme") || q.has("install") || q.has("example") ? 1 : 0.7;
   return 1;
@@ -118,12 +134,6 @@ export function kindWeight(path: string, q: Set<string>): number {
 const K1 = 1.2;
 const B = 0.75;
 
-/**
- * BM25 over line-exact chunks with code-aware tokens. Adds a boost when a query term is in
- * the file path, down-weights docs/tests, and keeps at most 2 chunks per file so the top
- * results cover more of the repository. Used directly for the JSON store and as a reranker
- * on Postgres full-text candidates.
- */
 export interface CorpusStats {
   /** Number of chunks in the whole repository. */
   n: number;
@@ -187,15 +197,10 @@ export function rankChunks(chunks: Chunk[], question: string, k: number, stats?:
   return out;
 }
 
-const vectorCache = new WeakMap<Repo, VectorIndex>();
+const vectorCache = new Map<string, VectorIndex>();
 
 export function repoVectors(repo: Repo): VectorIndex {
-  let v = vectorCache.get(repo);
-  if (!v) {
-    v = buildVectorIndex(buildIndex(repo).chunks);
-    vectorCache.set(repo, v);
-  }
-  return v;
+  return cached(vectorCache, repo, () => buildVectorIndex(buildIndex(repo).chunks));
 }
 
 /**

@@ -29,7 +29,7 @@ export async function importRepo(owner: string, name: string, report: Report, si
   if (existing && existing.commitSha === meta.commitSha) {
     // Same commit: reuse the index. Only add model text if it is missing and a model is configured now.
     if (provider && !existing.generatedBy) {
-      const enriched = await explain(existing, report);
+      const enriched = await explain(existing, report, signal);
       await store.saveRepo(enriched);
       return { repo: enriched, cached: true };
     }
@@ -101,7 +101,7 @@ export async function importRepo(owner: string, name: string, report: Report, si
     started,
   );
 
-  const final = provider ? await explain(repo, report) : repo;
+  const final = provider ? await explain(repo, report, signal) : repo;
 
   await report("Index", 0.92, "Saving files, chunks and guide");
   final.helpCount = findHelpSpots(final).length;
@@ -194,11 +194,11 @@ async function smartRefresh(old: Repo, meta: RepoMeta, report: Report, signal: A
 }
 
 /** Model step. A failure keeps the heuristic guide and records why, instead of failing the import. */
-async function explain(repo: Repo, report: Report): Promise<Repo> {
+async function explain(repo: Repo, report: Report, signal: AbortSignal): Promise<Repo> {
   const provider = await getProvider();
   await report("Explain", 0.78, `Writing explanations with ${provider?.model ?? "the model"}`);
   try {
-    return await enrichGuide(repo);
+    return await enrichGuide(repo, signal);
   } catch (e) {
     if (!(e instanceof ModelError)) console.error("[explain]", e);
     const why = e instanceof ModelError ? e.message : "unexpected error";

@@ -9,6 +9,26 @@ import type { Repo } from "@/lib/types";
 import { STATIC_PREVIEW, useGuide } from "./state";
 import { Icon } from "./ui";
 
+/**
+ * Polls an import job every 700 ms until it is done or failed. If the job or the server is lost,
+ * stops and calls onLost once. Returns the interval, so callers can clear it on unmount.
+ */
+export function pollJob<J extends { status: string }>(id: string, onUpdate: (job: J) => void, onLost: (message: string) => void) {
+  const t = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/jobs/${id}`, { cache: "no-store" });
+      const job = ((await r.json()) as { job?: J }).job;
+      if (!job) throw new Error("The import job was lost. Try again.");
+      if (job.status === "done" || job.status === "failed") clearInterval(t);
+      onUpdate(job);
+    } catch (err) {
+      clearInterval(t);
+      onLost(err instanceof Error ? err.message : "Lost contact with the server.");
+    }
+  }, 700);
+  return t;
+}
+
 export interface LiveData {
   fetchedAt: string;
   repo: {

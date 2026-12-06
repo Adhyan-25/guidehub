@@ -3,20 +3,9 @@ import { addUserGuide, authEnabled, canPush, getSession } from "@/lib/auth";
 import { fetchLiveRepo, withGitHubToken } from "@/lib/import/github";
 import { startImport } from "@/lib/import/run";
 import { checkListing, type DirectoryEntry, type Listing } from "@/lib/listings";
+import { limited } from "@/lib/ratelimit";
 import { getStore } from "@/lib/store";
 
-// Simple abuse guard: 5 submissions per hour per client address.
-const g = globalThis as unknown as { __guidehubSubmits?: Map<string, number[]> };
-const submits: Map<string, number[]> = (g.__guidehubSubmits ??= new Map<string, number[]>());
-
-function limited(req: Request): boolean {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
-  const now = Date.now();
-  const recent = (submits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= 5) return true;
-  submits.set(ip, [...recent, now]);
-  return false;
-}
 
 /** The public directory: listings with their guide summary (or import status). */
 export async function GET() {
@@ -62,7 +51,8 @@ export async function POST(req: Request) {
   if (authEnabled() && !session) return Response.json({ error: "Sign in with GitHub to list a repo you maintain." }, { status: 401 });
   const c = checkListing(body as never, session?.user.login);
   if (!c.ok) return Response.json({ error: c.error }, { status: 400 });
-  if (limited(req)) return Response.json({ error: "Too many submissions from here. Try again in an hour." }, { status: 429 });
+  // Abuse guard: 5 submissions per hour per client address.
+  if (limited(req, "listings", 5, 3_600_000)) return Response.json({ error: "Too many submissions from here. Try again in an hour." }, { status: 429 });
   if (session && !(await canPush(session.token, c.owner, c.name)))
     return Response.json({ error: `@${session.user.login} doesn't have push access to ${c.owner}/${c.name}. Only maintainers can list a repo.` }, { status: 403 });
 

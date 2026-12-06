@@ -74,23 +74,24 @@ export function features(text: string): Map<number, number> {
   return f;
 }
 
+/** Sparse unit vector: only the non-zero slots (a chunk uses a few hundred of the 2,048). */
+export interface SparseVec {
+  keys: Uint16Array;
+  vals: Float32Array;
+}
+
 export interface VectorIndex {
   chunks: Chunk[];
-  vecs: Float32Array[];
+  vecs: SparseVec[];
   idf: Float32Array;
 }
 
-function vectorize(f: Map<number, number>, idf: Float32Array): Float32Array {
-  const v = new Float32Array(DIM);
-  let norm = 0;
-  for (const [k, w] of f) {
-    const x = (1 + Math.log(w)) * idf[k];
-    v[k] = x;
-    norm += x * x;
-  }
-  norm = Math.sqrt(norm) || 1;
-  for (const [k] of f) v[k] /= norm;
-  return v;
+function vectorize(f: Map<number, number>, idf: Float32Array): SparseVec {
+  const keys = Uint16Array.from(f.keys());
+  const vals = Float32Array.from(f.values(), (w, i) => (1 + Math.log(w)) * idf[keys[i]]);
+  const norm = Math.sqrt(vals.reduce((a, x) => a + x * x, 0)) || 1;
+  for (let i = 0; i < vals.length; i++) vals[i] /= norm;
+  return { keys, vals };
 }
 
 /** A chunk's features: its text, plus its file path counted twice (names say a lot about purpose). */
@@ -113,12 +114,13 @@ export function buildVectorIndex(chunks: Chunk[]): VectorIndex {
 export function vectorSearch(idx: VectorIndex, question: string, k: number): { chunk: Chunk; score: number }[] {
   const qf = features(question);
   if (!qf.size) return [];
-  const q = vectorize(qf, idx.idf);
-  const keys = [...qf.keys()];
+  const sq = vectorize(qf, idx.idf);
+  const q = new Float32Array(DIM);
+  sq.keys.forEach((k, i) => (q[k] = sq.vals[i]));
   const qset = new Set(tokenize(question));
   const scored = idx.vecs.map((v, i) => {
     let s = 0;
-    for (const key of keys) s += q[key] * v[key];
+    for (let j = 0; j < v.keys.length; j++) s += q[v.keys[j]] * v.vals[j];
     return { chunk: idx.chunks[i], score: s * kindWeight(idx.chunks[i].path, qset) };
   });
   return scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, k);

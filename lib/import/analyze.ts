@@ -4,6 +4,7 @@
 
 import { fileLines } from "../cite";
 import type { CannedAnswer, CiteRef, EntryPoint, ImportStats, Module, ReadingStep, Repo, RepoFile, SetupStep } from "../types";
+import { isTestPath } from "./filter";
 import type { RepoMeta } from "./github";
 
 export interface RawFile {
@@ -52,7 +53,7 @@ export function describeFile(f: RawFile): string {
     if (m && !/eslint|prettier|@ts-|copyright|license|spdx|use strict|-\*-/i.test(m[1])) return m[1];
   }
   const p = f.path.toLowerCase();
-  if (/(^|\/)(test|tests|__tests__|spec)\/|\.(test|spec)\./.test(p)) return "Tests.";
+  if (isTestPath(p)) return "Tests.";
   if (/(^|\/)\.github\/workflows\//.test(p)) return "CI workflow.";
   if (/config|\.env|settings/.test(p)) return "Configuration.";
   if (/route|controller|handler|api\//.test(p)) return "Request handling.";
@@ -90,7 +91,7 @@ export function importEdges(files: RawFile[], goModule: string | null = null): I
     return cands.find((c) => paths.has(c));
   };
   const goDirs = new Map<string, string>();
-  for (const x of files) if (x.language === "Go" && !isTest(x.path) && !goDirs.has(dirOf(x.path))) goDirs.set(dirOf(x.path), x.path);
+  for (const x of files) if (x.language === "Go" && !isTestPath(x.path) && !goDirs.has(dirOf(x.path))) goDirs.set(dirOf(x.path), x.path);
   const rustRoot = (p: string) => {
     const i = p.indexOf("src/");
     return i >= 0 ? p.slice(0, i + 4) : "";
@@ -98,7 +99,14 @@ export function importEdges(files: RawFile[], goModule: string | null = null): I
   const tryRs = (base: string) => [`${base}.rs`, `${base}/mod.rs`].find((c) => paths.has(c));
 
   for (const f of files) {
-    const lineAt = (index: number) => f.content.slice(0, index).split("\n").length;
+    // Count newlines forward from the last match instead of rescanning the file (Rust's second pass starts over).
+    let at = 0;
+    let line = 1;
+    const lineAt = (index: number) => {
+      if (index < at) [at, line] = [0, 1];
+      for (; at < index; at++) if (f.content.charCodeAt(at) === 10) line++;
+      return line;
+    };
     const seen = new Set<string>();
     const add = (target: string | undefined, index: number) => {
       if (!target || target === f.path || seen.has(target)) return;
@@ -180,7 +188,6 @@ function safeJson<T>(s: string | undefined): T | null {
   }
 }
 
-const isTest = (p: string) => /(^|\/)(test|tests|__tests__|spec|e2e)\/|[._](test|spec)\.[a-z]+$|^test_.*\.py$|\/test_[^/]*\.py$|_test\.go$/i.test(p);
 
 // ---------- stack ----------
 
@@ -351,7 +358,7 @@ function detectEntries(files: RawFile[], byPath: Map<string, RawFile>, goPkg: st
     if (f) add(f.path, "Go library: the file named after the package, usually its main API.", cite(f, 1, 10));
   }
   for (const f of files) {
-    if (/^(src\/)?[^/]+\/__init__\.py$/.test(f.path) && !isTest(f.path)) add(f.path, "Python package root: what `import` loads.", cite(f, 1, 10));
+    if (/^(src\/)?[^/]+\/__init__\.py$/.test(f.path) && !isTestPath(f.path)) add(f.path, "Python package root: what `import` loads.", cite(f, 1, 10));
   }
   return out;
 }
@@ -359,7 +366,7 @@ function detectEntries(files: RawFile[], byPath: Map<string, RawFile>, goPkg: st
 // ---------- modules ----------
 
 function moduleKey(path: string): string {
-  if (isTest(path)) return "tests";
+  if (isTestPath(path)) return "tests";
   const parts = path.split("/");
   if (parts.length === 1) return "(root)";
   if (["src", "lib", "app", "packages", "pkg", "internal", "cmd", "apps"].includes(parts[0]) && parts.length > 2) return `${parts[0]}/${parts[1]}`;
@@ -418,16 +425,16 @@ function buildReadingPath(files: RawFile[], byPath: Map<string, RawFile>, entrie
   for (const e of entries.slice(0, 2)) add(e.path, "Where execution starts.");
   const inbound = new Map<string, number>();
   for (const deps of graph.values()) for (const d of deps) inbound.set(d, (inbound.get(d) ?? 0) + 1);
-  const hubs = [...inbound.entries()].filter(([p]) => !isTest(p)).sort((a, b) => b[1] - a[1]);
+  const hubs = [...inbound.entries()].filter(([p]) => !isTestPath(p)).sort((a, b) => b[1] - a[1]);
   for (const [p, n] of hubs.slice(0, 4)) add(p, `Imported by ${n} other file${n > 1 ? "s" : ""}: shared code much of the repo relies on.`);
   if (steps.length < 6) {
     const code = files
-      .filter((f) => /TypeScript|JavaScript|Python|Go|Rust|Ruby|Java|Kotlin|C|C\+\+|C#|PHP|Swift/.test(f.language) && !isTest(f.path))
+      .filter((f) => /TypeScript|JavaScript|Python|Go|Rust|Ruby|Java|Kotlin|C|C\+\+|C#|PHP|Swift/.test(f.language) && !isTestPath(f.path))
       .filter((f) => !/^(docs?|site|examples?|scripts|\.github)\//.test(f.path))
       .sort((a, b) => b.content.length - a.content.length);
     for (const f of code.slice(0, 6 - steps.length)) add(f.path, "One of the largest source files: much of the logic lives here.");
   }
-  const test = files.find((f) => isTest(f.path) && /TypeScript|JavaScript|Python|Go|Rust/.test(f.language));
+  const test = files.find((f) => isTestPath(f.path) && /TypeScript|JavaScript|Python|Go|Rust/.test(f.language));
   if (test) add(test.path, "How the code is expected to behave.");
   return steps;
 }
@@ -471,7 +478,7 @@ export function analyze(meta: RepoMeta, raw: RawFile[], allPaths: string[], stat
   const modules = buildModules(raw, graph);
   const readingPath = buildReadingPath(raw, byPath, entryPoints, graph);
   const hasReadme = raw.some((f) => /^readme/i.test(f.path));
-  const tests = raw.filter((f) => isTest(f.path));
+  const tests = raw.filter((f) => isTestPath(f.path));
 
   const unknowns: string[] = [
     "This guide was assembled from file names, manifests and import statements without a model. Descriptions are short on purpose; Milestone 3 adds written explanations.",

@@ -89,6 +89,7 @@ lib/
   model/enrich.ts       excerpt selection, merge + validation, grounded answers
   types.ts              Repo, RepoFile, Module, Citation, Answer ...
   github.ts             parseGitHubUrl: host allowlist + owner/name normalization
+  ratelimit.ts          per-client limits on import, ask, explore and listings
   cite.ts               resolveCite / isValidCitation: citations must hit real lines
   search.ts             chunking with exact line offsets, code-aware tokens, BM25 ranking, ask()
   eval/qa-set.ts        Q&A eval questions + expected files

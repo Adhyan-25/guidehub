@@ -72,7 +72,7 @@ export function readTar(tar: Buffer, opts: { stripFirstDir?: boolean } = {}): Ta
 
     let path = name;
     if (opts.stripFirstDir) path = path.split("/").slice(1).join("/");
-    if (!path || path.includes("..")) continue;
+    if (!path || path.split("/").includes("..")) continue;
     out.push({ path, size, data: Buffer.from(data) });
   }
   return out;

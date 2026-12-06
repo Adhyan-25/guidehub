@@ -16,7 +16,7 @@ export class AnthropicProvider implements ModelProvider {
     this.effort = e === "low" || e === "high" ? e : "medium";
   }
 
-  private async call<T extends z.ZodType>(system: string, user: string, schema: T): Promise<z.infer<T>> {
+  private async call<T extends z.ZodType>(system: string, user: string, schema: T, signal?: AbortSignal): Promise<z.infer<T>> {
     let res;
     try {
       res = await this.client.beta.messages.parse({
@@ -28,8 +28,9 @@ export class AnthropicProvider implements ModelProvider {
         // If a safety classifier declines, the API retries on a fallback model in the same call.
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-      });
+      }, { signal });
     } catch (e) {
+      if (e instanceof Anthropic.APIUserAbortError) throw new ModelError("The model took too long and was stopped.");
       if (e instanceof Anthropic.AuthenticationError) throw new ModelError("The model API key was rejected. Check ANTHROPIC_API_KEY.");
       if (e instanceof Anthropic.RateLimitError) throw new ModelError("The model API rate limit was reached. Try again shortly.");
       if (e instanceof Anthropic.APIError) throw new ModelError(`The model API failed (${e.status ?? "network"}).`);
@@ -41,7 +42,7 @@ export class AnthropicProvider implements ModelProvider {
     return res.parsed_output as z.infer<T>;
   }
 
-  writeGuide(input: { repo: string; heuristics: string; excerpts: Excerpt[] }) {
+  writeGuide(input: { repo: string; heuristics: string; excerpts: Excerpt[]; signal?: AbortSignal }) {
     const user = `Repository: ${input.repo}
 
 Facts GuideHub already extracted from manifests and imports (reliable):
@@ -51,7 +52,7 @@ Excerpts:
 ${renderExcerpts(input.excerpts)}
 
 Write the guide fields. For "modules", write one entry per module id listed in the facts. For "readingPath", keep the same files in the same order and rewrite only "teaches".`;
-    return this.call(GUIDE_SYSTEM, user, GuideText);
+    return this.call(GUIDE_SYSTEM, user, GuideText, input.signal);
   }
 
   answer(input: { repo: string; question: string; excerpts: Excerpt[] }) {

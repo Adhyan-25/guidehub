@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HELP_TAGS, checkListing, type DirectoryEntry, type HelpTag } from "@/lib/listings";
 import { useAuth } from "../account";
-import { ago, compact } from "../live";
+import { ago, compact, pollJob } from "../live";
 import { Reveal } from "../reveal";
 import { STATIC_PREVIEW, useGuide } from "../state";
 import { Icon, Progress } from "../ui";
@@ -159,15 +159,17 @@ export function AddRepoDialog({ onClose, onListed }: { onClose: () => void; onLi
       if (!b.job) throw new Error(b.error ?? "Could not add the repo.");
       const id = b.job.id;
       setJob(b.job);
-      timer.current = setInterval(async () => {
-        const j = ((await (await fetch(`/api/jobs/${id}`, { cache: "no-store" })).json()) as { job?: JobState }).job;
-        if (!j) return;
-        setJob(j);
-        if (j.status === "done" || j.status === "failed") {
-          if (timer.current) clearInterval(timer.current);
+      timer.current = pollJob<JobState>(
+        id,
+        (j) => {
+          setJob(j);
           if (j.status === "done" && j.repoSlug) onListed(j.repoSlug);
-        }
-      }, 700);
+        },
+        (message) => {
+          setJob(null);
+          setError(message);
+        },
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not add the repo.");
     }

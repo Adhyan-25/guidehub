@@ -145,7 +145,11 @@ export async function getSession(req: Request): Promise<{ user: SessionUser; tok
   const id = readCookie(req, SESSION_COOKIE);
   if (!id || id.length > 100) return null;
   const s = await getStore().kvGet<StoredSession>("sessions", sessionKey(id));
-  if (!s || Date.parse(s.expiresAt) < Date.now()) return null;
+  if (!s) return null;
+  if (Date.parse(s.expiresAt) < Date.now()) {
+    await getStore().kvSet("sessions", sessionKey(id), null);
+    return null;
+  }
   const token = unseal(s.token);
   return token ? { user: s.user, token } : null;
 }

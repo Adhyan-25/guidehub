@@ -24,6 +24,10 @@ const BINARY_EXT =
   /\.(png|jpe?g|gif|webp|ico|bmp|tiff?|psd|svgz|mp3|mp4|mov|avi|webm|wav|ogg|flac|pdf|zip|gz|tgz|bz2|xz|7z|rar|jar|war|class|exe|dll|so|dylib|bin|o|a|wasm|woff2?|ttf|otf|eot|ai|eps|db|sqlite|pyc|pkl|npy|parquet)$/i;
 const GENERATED = /(\.min\.(js|css)$|\.map$|\.snap$|\.lock$)/i;
 
+/** The one rule for "is this a test file", shared by the analyzer, Ask ranking and Contribute. */
+export const isTestPath = (p: string) =>
+  /(^|\/)(test|tests|__tests__|spec|e2e|testdata|test-d)\/|[._-](test|spec)\.[a-z]+$|(^|\/)test_[^/]*\.py$|_test\.go$/i.test(p);
+
 export type SkipReason = "dependency or build folder" | "lockfile" | "binary" | "generated" | "too large" | "over file limit" | "over size budget";
 
 export function skipReason(path: string, size: number, head?: Buffer): SkipReason | null {
