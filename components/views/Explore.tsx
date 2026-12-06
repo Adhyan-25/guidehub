@@ -239,27 +239,27 @@ function useGuideFor(owner: string, name: string) {
   const { imported, refreshImported, selectRepo } = useGuide();
   const slug = `${owner}--${name}`.toLowerCase();
   const have = imported.some((r) => r.slug === slug);
-  const [state, setState] = useState<{ busy: boolean; note?: string; error?: boolean }>({ busy: false });
+  const [state, setState] = useState<{ busy: boolean; note?: string; error?: boolean; progress?: number }>({ busy: false });
   const live = useRef(true);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    live.current = true;
+    return () => {
       live.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
   const run = async () => {
     if (have) return void selectRepo(slug, "contribute");
     if (STATIC_PREVIEW) return setState({ busy: false, note: "This preview can't build new guides. Run GuideHub to do it.", error: true });
-    setState({ busy: true, note: "Starting…" });
+    setState({ busy: true, note: "Starting…", progress: 0.02 });
     try {
       const r = await fetch("/api/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: `https://github.com/${owner}/${name}` }) });
       const b = (await r.json()) as { job?: { id: string }; error?: string };
       if (!b.job) throw new Error(b.error ?? "Import failed.");
       for (let i = 0; i < 300 && live.current; i++) {
         await new Promise((ok) => setTimeout(ok, 800));
-        const j = ((await (await fetch(`/api/jobs/${b.job.id}`, { cache: "no-store" })).json()) as { job?: { status: string; message: string; error?: string; repoSlug?: string } }).job;
+        const j = ((await (await fetch(`/api/jobs/${b.job.id}`, { cache: "no-store" })).json()) as { job?: { status: string; message: string; error?: string; repoSlug?: string; progress?: number } }).job;
         if (!j) throw new Error("The import job was lost.");
-        if (live.current) setState({ busy: true, note: j.message });
+        if (live.current) setState({ busy: true, note: j.message, progress: j.status === "done" ? 1 : (j.progress ?? 0) });
         if (j.status === "failed") throw new Error(j.error ?? "Import failed.");
         if (j.status === "done") {
           await refreshImported();
@@ -281,6 +281,18 @@ function GuideButton({ owner, name }: { owner: string; name: string }) {
       <button onClick={run} disabled={state.busy} className="btn btn-sun !min-h-[38px] !text-sm">
         {have ? "Open guide" : state.busy ? "Building…" : "Build guide"}
       </button>
+      {state.busy && (
+        <div
+          role="progressbar"
+          aria-label="Guide build progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round((state.progress ?? 0) * 100)}
+          className="mt-1.5 h-2.5 w-full min-w-[120px] overflow-hidden rounded-full border-2 border-ink bg-card"
+        >
+          <div className="h-full bg-sun transition-[width] duration-500" style={{ width: `${Math.max(4, Math.round((state.progress ?? 0) * 100))}%` }} />
+        </div>
+      )}
       {state.note && <span className={`mt-1 max-w-[28ch] text-right text-xs ${state.error ? "text-ink" : "text-muted"}`}>{state.note}</span>}
     </div>
   );
