@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+/*
+  GuideHub retro look: cream paper, thick ink outlines, offset "sticker" shadows,
+  chunky slab-serif headings, pill chips and a sunny yellow accent.
+*/
+@theme {
+  --color-ink: #23212e;
+  --color-paper: #fcf4e4;
+  --color-cream: #f8ecd4;
+  --color-card: #fffaf0;
+  --color-sun: #f9c440;
+  --color-sun-soft: #fde7a6;
+  --color-rose: #f6b8c8;
+  --color-sky: #8fa6f5;
+  --color-mint: #9fd6c6;
+  --color-lilac: #c3b3f2;
+  --color-muted: #6b6676;
+  --font-display: "Zilla Slab", "Rockwell", "Georgia", serif;
+  --font-logo: "Alfa Slab One", "Rockwell", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+html,
+body {
+  background: #ecebe7;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Thick outline + hard offset shadow, the core of the style. */
+.retro {
+  border: 2.5px solid var(--color-ink);
+  border-radius: 18px;
+  background: var(--color-card);
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+.retro-sm {
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-card);
+  box-shadow: 2.5px 2.5px 0 var(--color-ink);
+}
+.lift {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.lift:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--color-ink);
+}
+.lift:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-ink);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-card);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-ink);
+}
+.btn-sun {
+  background: var(--color-sun);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 10px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 2px;
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .btn {
+    transition: none;
+  }
+  .lift:hover,
+  .btn:hover {
+    transform: none;
+  }
+}
+
+/* ---------- landing page motion ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+.float {
+  animation: float 5s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+.nudge {
+  animation: nudge 1.6s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(159 214 198 / 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(159 214 198 / 0);
+  }
+}
+.live-dot {
+  animation: pulse-dot 1.8s ease-out infinite;
+}
+.marker {
+  background: linear-gradient(transparent 58%, var(--color-sun) 58%, var(--color-sun) 90%, transparent 90%);
+  padding: 0 0.12em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .float,
+  .nudge,
+  .live-dot {
+    animation: none;
+  }
+}

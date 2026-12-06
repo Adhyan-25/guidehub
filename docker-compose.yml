@@ -1,0 +1,29 @@
+# Local "production-like" stack: GuideHub + Postgres.
+#   docker compose up --build      → http://localhost:3000
+# Put ANTHROPIC_API_KEY / GITHUB_TOKEN in a .env file next to this one (see .env.example).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: guidehub
+      POSTGRES_PASSWORD: guidehub
+      POSTGRES_DB: guidehub
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guidehub"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://guidehub:guidehub@db:5432/guidehub
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:

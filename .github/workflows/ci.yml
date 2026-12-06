@@ -1,0 +1,62 @@
+# Runs on every push and pull request: type check, tests (including Postgres search), build, Docker build.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: guidehub_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/guidehub_test
+      GUIDEHUB_MODEL_PROVIDER: none
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Retrieval eval
+        run: npm run eval:qa
+      - name: Build
+        run: npm run build
+      - name: Static preview build
+        run: npm run preview
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t guidehub:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name gh -p 3000:3000 -e GUIDEHUB_MODEL_PROVIDER=none guidehub:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/repos && exit 0; sleep 1; done
+          docker logs gh; exit 1
