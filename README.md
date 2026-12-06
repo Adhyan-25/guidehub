@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # GuideHub
 
 Paste a public GitHub URL, get an onboarding guide you can check.
@@ -289,3 +290,6 @@ Tables: `repositories`, `files`, `chunks`, `guides`, `index_jobs` (see `lib/type
 
 * `guidehub-samples/pantry-api` and `guidehub-samples/sketchpad` are **fictional** repositories written for the demo.
 * GuideHub's visual style was inspired by a retro learning-dashboard reference; no illustrations or content from it are used.
+=======
+# guidehub
+>>>>>>> cb4fe4c1a4f2123efe1f7ae8f57a25e96782129d
