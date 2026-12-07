@@ -3,6 +3,7 @@
 
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { getStore, type Job } from "../store";
 import { parseGitHubUrl } from "../github";
 import type { Repo } from "../types";
@@ -309,7 +310,7 @@ export async function startImport(
     await store.saveJob(job);
   };
 
-  void importRepo(parsed.owner, parsed.name, report, ctl.signal)
+  const task = importRepo(parsed.owner, parsed.name, report, ctl.signal)
     .then(async ({ repo, cached, message }) => {
       Object.assign(job, {
         status: "done",
@@ -336,6 +337,12 @@ export async function startImport(
       active.delete(key);
       await store.saveJob(job).catch(() => {});
     });
+  // Serverless hosts (Vercel) freeze the function once the response is sent; after() keeps it running until the import ends.
+  try {
+    after(() => task);
+  } catch {
+    // not inside a request (scripts, tests): the promise just runs
+  }
 
   return { job, status: 202 };
 }

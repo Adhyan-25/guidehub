@@ -1,3 +1,6 @@
+// Imports keep running after the response (see startImport); give them time to finish.
+export const maxDuration = 300;
+
 import { repoSlug } from "@/lib/import/analyze";
 import { addUserGuide, authEnabled, canPush, getSession } from "@/lib/auth";
 import { fetchLiveRepo, withGitHubToken } from "@/lib/import/github";

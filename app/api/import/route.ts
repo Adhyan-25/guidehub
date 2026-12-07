@@ -1,3 +1,6 @@
+// Imports keep running after the response (see startImport); give them time to finish.
+export const maxDuration = 300;
+
 import { addUserGuide, getSession } from "@/lib/auth";
 import { withGitHubToken } from "@/lib/import/github";
 import { startImport } from "@/lib/import/run";
