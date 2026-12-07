@@ -56,6 +56,7 @@ function Shell() {
   return (
     <div className="relative min-h-screen p-0 sm:p-4 lg:p-6">
       <Scribbles />
+      <div className="scroll-progress" aria-hidden />
       {/* The page itself scrolls; the frame grows with its content so nothing is cut off.
           overflow-clip (not hidden) keeps the rounded corners without breaking the sticky sidebar. */}
       <div className={`relative mx-auto flex min-h-[calc(100dvh-48px)] max-w-[1440px] flex-col overflow-clip border-ink bg-paper sm:rounded-[30px] sm:border-[3px] sm:shadow-[8px_8px_0_var(--color-ink)] lg:grid ${isWide ? "lg:grid-cols-[232px_minmax(0,1fr)]" : "lg:grid-cols-[232px_minmax(0,1fr)_340px]"}`}>
@@ -90,8 +91,12 @@ function Shell() {
 
         {/* Center */}
         <main id="main" className="min-w-0 bg-paper px-4 pb-16 pt-5 sm:px-7 lg:pt-7">
-          {view !== "explore" && view !== "profile" && <TopBar />}
-          <div className="mt-6">
+          {view !== "explore" && view !== "profile" && (
+            <div className="sticky top-0 z-30 -mx-4 -mt-5 bg-paper/85 px-4 pb-3 pt-5 backdrop-blur-md sm:-mx-7 sm:px-7 lg:-mt-7 lg:pt-7">
+              <TopBar />
+            </div>
+          )}
+          <div key={view} className="view-enter mt-3">
             {view === "home" && <HomeView />}
             {view === "overview" && <OverviewView />}
             {view === "reading" && <ReadingView />}
@@ -107,11 +112,35 @@ function Shell() {
         {/* Right (guide pages only; the landing page uses the full width) */}
         {!isWide && (
           <aside className="border-t-[2.5px] border-ink bg-paper px-5 pb-16 pt-6 lg:border-l-[2.5px] lg:border-t-0 lg:pt-7">
-            <RightPanel />
+            <div className="scroll-thin lg:sticky lg:top-0 lg:-mt-7 lg:max-h-[100dvh] lg:overflow-y-auto lg:py-7 lg:pr-1">
+              <RightPanel />
+            </div>
           </aside>
         )}
       </div>
+      <BackToTop />
     </div>
+  );
+}
+
+/** Round "back to top" button, shown once you have scrolled down a screen or so. */
+function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const on = () => setShow(window.scrollY > 700);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return (
+    <button
+      aria-label="Back to top"
+      tabIndex={show ? 0 : -1}
+      onClick={() => window.scrollTo({ top: 0 })}
+      className={`retro-sm lift fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center !bg-sun transition-opacity duration-300 ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}
+    >
+      <Icon name="back" className="rotate-90" />
+    </button>
   );
 }
 
