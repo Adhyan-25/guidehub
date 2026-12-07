@@ -9,6 +9,8 @@ GuideHub reads a repository at one exact commit and builds a guide for newcomers
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
 ![Node](https://img.shields.io/badge/Node-20%2B-339933)
 
+![GuideHub home: paste a GitHub URL and build a guide](docs/screenshots/home.png)
+
 ---
 
 ## What you can do
@@ -26,6 +28,20 @@ GuideHub reads a repository at one exact commit and builds a guide for newcomers
 | **Profile** | Save issues and track them: saved, working, PR open, done |
 
 Works with no keys at all. An Anthropic key adds model-written summaries and answers; a GitHub token raises rate limits.
+
+## Screenshots
+
+**Overview** of a real repo (`cncf/mentoring`): live GitHub stats, the analyzed commit and what to read next.
+
+![Overview of cncf/mentoring](docs/screenshots/overview.png)
+
+**Architecture map**: modules linked by real import lines, with import counts.
+
+![Architecture map](docs/screenshots/architecture.png)
+
+**Communities**, with the Google Summer of Code tab: active GSoC repos, one click to build a guide.
+
+![Communities and Google Summer of Code tab](docs/screenshots/communities-gsoc.png)
 
 ---
 
