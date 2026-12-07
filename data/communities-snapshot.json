@@ -1,0 +1,1075 @@
+{
+ "fetchedAt": "2026-12-07T17:45:00Z",
+ "source": "api.github.com search (unauthenticated): org:… created:>2026-06-10 archived:false, sort by stars; copied for the static preview. OpenJS could not be fetched.",
+ "communities": {
+  "apache": {
+   "total_count": 78,
+   "items": [
+    {
+     "owner": {
+      "login": "apache"
+     },
+     "name": "tvm-tirx",
+     "description": "Open ML Compiler Foundation for the Agentic Era",
+     "language": "Python",
+     "stargazers_count": 128,
+     "forks_count": 46,
+     "open_issues_count": 8,
+     "topics": [
+      "compiler",
+      "gpu",
+      "tirx"
+     ],
+     "created_at": "2026-10-13T22:07:20Z",
+     "pushed_at": "2026-12-07T16:49:49Z",
+     "html_url": "https://github.com/apache/tvm-tirx",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "apache"
+     },
+     "name": "ossie-converters",
+     "description": "Apache Ossie, industry wide specification effort to standardize how we exchange semantic metadata across analytics, AI and BI",
+     "language": "Python",
+     "stargazers_count": 95,
+     "forks_count": 76,
+     "open_issues_count": 130,
+     "topics": [
+      "converters",
+      "metadata",
+      "semantic"
+     ],
+     "created_at": "2026-09-29T11:28:19Z",
+     "pushed_at": "2026-12-07T16:33:08Z",
+     "html_url": "https://github.com/apache/ossie-converters",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "apache"
+     },
+     "name": "datafusion-iceberg",
+     "description": "Apache DataFusion Iceberg Integration",
+     "language": "Rust",
+     "stargazers_count": 39,
+     "forks_count": 44,
+     "open_issues_count": 63,
+     "topics": [
+      "arrow",
+      "datafusion",
+      "iceberg",
+      "query-engine",
+      "rust"
+     ],
+     "created_at": "2026-09-09T11:09:45Z",
+     "pushed_at": "2026-12-03T13:19:08Z",
+     "html_url": "https://github.com/apache/datafusion-iceberg",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "apache"
+     },
+     "name": "dubbo-net",
+     "description": ".NET Implementation For Apache Dubbo.",
+     "language": "C#",
+     "stargazers_count": 17,
+     "forks_count": 4,
+     "open_issues_count": 15,
+     "topics": [
+      "csharp",
+      "dotnet",
+      "http2",
+      "microservices",
+      "rpc"
+     ],
+     "created_at": "2026-10-30T05:56:51Z",
+     "pushed_at": "2026-12-02T06:41:24Z",
+     "html_url": "https://github.com/apache/dubbo-net",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "apache"
+     },
+     "name": "spark-connect-gateway",
+     "description": "Apache Spark Connect Gateway",
+     "language": "Rust",
+     "stargazers_count": 16,
+     "forks_count": 5,
+     "open_issues_count": 5,
+     "topics": [
+      "gateway",
+      "grpc",
+      "kubernetes",
+      "rust",
+      "spark"
+     ],
+     "created_at": "2026-08-09T17:40:22Z",
+     "pushed_at": "2026-12-07T17:32:12Z",
+     "html_url": "https://github.com/apache/spark-connect-gateway",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "apache"
+     },
+     "name": "iceberg-verification",
+     "description": "Conformance fixtures for verifying Apache Iceberg implementations",
+     "language": "Python",
+     "stargazers_count": 16,
+     "forks_count": 10,
+     "open_issues_count": 15,
+     "topics": [
+      "apache",
+      "conformance",
+      "iceberg",
+      "verification"
+     ],
+     "created_at": "2026-08-24T19:17:26Z",
+     "pushed_at": "2026-11-27T21:48:24Z",
+     "html_url": "https://github.com/apache/iceberg-verification",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "apache"
+     },
+     "name": "datafusion-spark",
+     "description": "Apache Spark-compatible expressions for Apache DataFusion",
+     "language": "Rust",
+     "stargazers_count": 15,
+     "forks_count": 39,
+     "open_issues_count": 278,
+     "topics": [
+      "arrow",
+      "datafusion",
+      "query-engine",
+      "rust",
+      "spark"
+     ],
+     "created_at": "2026-11-11T16:48:01Z",
+     "pushed_at": "2026-12-05T18:04:09Z",
+     "html_url": "https://github.com/apache/datafusion-spark",
+     "private": false
+    }
+   ]
+  },
+  "python": {
+   "total_count": 6,
+   "items": [
+    {
+     "owner": {
+      "login": "python"
+     },
+     "name": "packaging-council",
+     "description": "Public Records from the Python Packaging Council",
+     "language": null,
+     "stargazers_count": 7,
+     "forks_count": 5,
+     "open_issues_count": 4,
+     "topics": [],
+     "created_at": "2026-09-18T19:40:04Z",
+     "pushed_at": "2026-11-30T21:28:57Z",
+     "html_url": "https://github.com/python/packaging-council",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "python"
+     },
+     "name": "python-docs-pa",
+     "description": "Punjabi (India) translation of the Python Documentation.",
+     "language": null,
+     "stargazers_count": 6,
+     "forks_count": 5,
+     "open_issues_count": 11,
+     "topics": [
+      "documentation",
+      "panjabi",
+      "python",
+      "translation"
+     ],
+     "created_at": "2026-06-11T09:35:22Z",
+     "pushed_at": "2026-12-06T00:18:36Z",
+     "html_url": "https://github.com/python/python-docs-pa",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "psf"
+     },
+     "name": "strategy",
+     "description": "PSF Strategy",
+     "language": null,
+     "stargazers_count": 5,
+     "forks_count": 0,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-09-14T20:02:03Z",
+     "pushed_at": "2026-09-15T17:05:46Z",
+     "html_url": "https://github.com/psf/strategy",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "python"
+     },
+     "name": "python-docs-de",
+     "description": "German translation of the Python Documentation",
+     "language": "Python",
+     "stargazers_count": 2,
+     "forks_count": 3,
+     "open_issues_count": 2,
+     "topics": [],
+     "created_at": "2026-09-08T17:28:15Z",
+     "pushed_at": "2026-12-07T17:26:40Z",
+     "html_url": "https://github.com/python/python-docs-de",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "python"
+     },
+     "name": "turtle-translations",
+     "description": "Translations of the docstrings of Python's 'turtle' module.",
+     "language": "Python",
+     "stargazers_count": 2,
+     "forks_count": 3,
+     "open_issues_count": 3,
+     "topics": [],
+     "created_at": "2026-09-12T15:57:14Z",
+     "pushed_at": "2026-12-04T16:59:21Z",
+     "html_url": "https://github.com/python/turtle-translations",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "psf"
+     },
+     "name": "fundraiser-public",
+     "description": "File your public issues with the PSF End of Year Fundraises Banner and Popups here",
+     "language": null,
+     "stargazers_count": 0,
+     "forks_count": 0,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-10-15T15:25:31Z",
+     "pushed_at": "2026-10-15T15:25:32Z",
+     "html_url": "https://github.com/psf/fundraiser-public",
+     "private": false
+    }
+   ]
+  },
+  "rust": {
+   "total_count": 4,
+   "items": [
+    {
+     "owner": {
+      "login": "rust-lang"
+     },
+     "name": "std-replacement-data",
+     "description": "Curated dataset of standard-library replacements for crates, surfaced on crates.io",
+     "language": "Python",
+     "stargazers_count": 37,
+     "forks_count": 11,
+     "open_issues_count": 7,
+     "topics": [],
+     "created_at": "2026-06-15T10:30:45Z",
+     "pushed_at": "2026-11-28T15:56:16Z",
+     "html_url": "https://github.com/rust-lang/std-replacement-data",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "rust-lang"
+     },
+     "name": "project-dictionary-passing",
+     "description": null,
+     "language": null,
+     "stargazers_count": 4,
+     "forks_count": 2,
+     "open_issues_count": 8,
+     "topics": [],
+     "created_at": "2026-06-11T09:23:10Z",
+     "pushed_at": "2026-09-21T14:39:55Z",
+     "html_url": "https://github.com/rust-lang/project-dictionary-passing",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "rust-lang"
+     },
+     "name": "library-trait-evolution-initiative",
+     "description": null,
+     "language": null,
+     "stargazers_count": 3,
+     "forks_count": 2,
+     "open_issues_count": 8,
+     "topics": [],
+     "created_at": "2026-06-23T01:21:18Z",
+     "pushed_at": "2026-06-23T01:21:19Z",
+     "html_url": "https://github.com/rust-lang/library-trait-evolution-initiative",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "rust-lang"
+     },
+     "name": "lang-research",
+     "description": "Rust Lang Research blog: ideas in progress from people working on Rust language design",
+     "language": "Rust",
+     "stargazers_count": 1,
+     "forks_count": 3,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-11-01T09:10:04Z",
+     "pushed_at": "2026-11-12T23:09:51Z",
+     "html_url": "https://github.com/rust-lang/lang-research",
+     "private": false
+    }
+   ]
+  },
+  "ai": {
+   "total_count": 44,
+   "items": [
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "tau",
+     "description": "A Python port of Pi’s minimalist coding agent.",
+     "language": "Python",
+     "stargazers_count": 3098,
+     "forks_count": 414,
+     "open_issues_count": 157,
+     "topics": [],
+     "created_at": "2026-06-11T16:33:44Z",
+     "pushed_at": "2026-12-07T17:34:51Z",
+     "html_url": "https://github.com/huggingface/tau",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "pybot",
+     "description": "PyBot: a chatbot written in pure Python by a swarm of agents. No weights, no training, just rules.",
+     "language": "Python",
+     "stargazers_count": 1318,
+     "forks_count": 152,
+     "open_issues_count": 15,
+     "topics": [],
+     "created_at": "2026-11-12T11:35:13Z",
+     "pushed_at": "2026-11-16T11:07:29Z",
+     "html_url": "https://github.com/huggingface/pybot",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "funes",
+     "description": "Durable, searchable memory of your past agent sessions.",
+     "language": "Rust",
+     "stargazers_count": 806,
+     "forks_count": 63,
+     "open_issues_count": 3,
+     "topics": [
+      "agent-memory",
+      "ai-agents",
+      "antigravity",
+      "claude",
+      "claude-code"
+     ],
+     "created_at": "2026-06-18T11:33:31Z",
+     "pushed_at": "2026-12-04T11:48:00Z",
+     "html_url": "https://github.com/huggingface/funes",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "safeagents",
+     "description": "Safely run your agents using any coding harness",
+     "language": "Python",
+     "stargazers_count": 459,
+     "forks_count": 50,
+     "open_issues_count": 7,
+     "topics": [
+      "harness",
+      "harness-ai",
+      "security"
+     ],
+     "created_at": "2026-10-28T13:52:42Z",
+     "pushed_at": "2026-12-03T05:44:06Z",
+     "html_url": "https://github.com/huggingface/safeagents",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "pwc-cli",
+     "description": "A Command-Line Interface (CLI), Skill and MCP Server to interact with Papers with Code. For agents and humans.",
+     "language": "Python",
+     "stargazers_count": 225,
+     "forks_count": 17,
+     "open_issues_count": 1,
+     "topics": [],
+     "created_at": "2026-07-24T10:58:47Z",
+     "pushed_at": "2026-12-04T13:34:43Z",
+     "html_url": "https://github.com/huggingface/pwc-cli",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "legion",
+     "description": null,
+     "language": "Python",
+     "stargazers_count": 134,
+     "forks_count": 14,
+     "open_issues_count": 33,
+     "topics": [],
+     "created_at": "2026-10-14T08:50:52Z",
+     "pushed_at": "2026-12-07T17:20:47Z",
+     "html_url": "https://github.com/huggingface/legion",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "msgboard",
+     "description": null,
+     "language": "Python",
+     "stargazers_count": 120,
+     "forks_count": 10,
+     "open_issues_count": 7,
+     "topics": [],
+     "created_at": "2026-10-12T12:30:06Z",
+     "pushed_at": "2026-12-07T16:20:08Z",
+     "html_url": "https://github.com/huggingface/msgboard",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "agent-manager",
+     "description": null,
+     "language": "JavaScript",
+     "stargazers_count": 88,
+     "forks_count": 28,
+     "open_issues_count": 6,
+     "topics": [],
+     "created_at": "2026-07-07T10:20:37Z",
+     "pushed_at": "2026-12-07T11:44:53Z",
+     "html_url": "https://github.com/huggingface/agent-manager",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "huggingface"
+     },
+     "name": "relore",
+     "description": "Search the decisions behind the code.",
+     "language": "Python",
+     "stargazers_count": 68,
+     "forks_count": 14,
+     "open_issues_count": 29,
+     "topics": [],
+     "created_at": "2026-09-09T08:49:52Z",
+     "pushed_at": "2026-12-05T12:13:51Z",
+     "html_url": "https://github.com/huggingface/relore",
+     "private": false
+    }
+   ]
+  },
+  "ossf": {
+   "total_count": 8,
+   "items": [
+    {
+     "owner": {
+      "login": "ossf"
+     },
+     "name": "python-secure-coding-guide",
+     "description": null,
+     "language": "Python",
+     "stargazers_count": 11,
+     "forks_count": 5,
+     "open_issues_count": 25,
+     "topics": [],
+     "created_at": "2026-09-18T16:10:06Z",
+     "pushed_at": "2026-12-04T14:12:03Z",
+     "html_url": "https://github.com/ossf/python-secure-coding-guide",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "ossf"
+     },
+     "name": "oss-crs-actions",
+     "description": null,
+     "language": "Shell",
+     "stargazers_count": 5,
+     "forks_count": 1,
+     "open_issues_count": 4,
+     "topics": [],
+     "created_at": "2026-07-15T18:49:20Z",
+     "pushed_at": "2026-12-01T19:20:48Z",
+     "html_url": "https://github.com/ossf/oss-crs-actions",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "ossf"
+     },
+     "name": "scorecard-infra",
+     "description": "OpenSSF Scorecard infrastructure",
+     "language": "Go",
+     "stargazers_count": 4,
+     "forks_count": 9,
+     "open_issues_count": 30,
+     "topics": [],
+     "created_at": "2026-08-05T18:52:21Z",
+     "pushed_at": "2026-12-02T14:55:29Z",
+     "html_url": "https://github.com/ossf/scorecard-infra",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "ossf"
+     },
+     "name": "wg-sbom-vex",
+     "description": "SBOM-VEX Working Group",
+     "language": null,
+     "stargazers_count": 2,
+     "forks_count": 0,
+     "open_issues_count": 1,
+     "topics": [],
+     "created_at": "2026-09-17T20:45:18Z",
+     "pushed_at": "2026-10-21T02:03:16Z",
+     "html_url": "https://github.com/ossf/wg-sbom-vex",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "sigstore"
+     },
+     "name": "v2-root-signing-staging",
+     "description": "Staging TUF repository for Sigstore v2 trust root",
+     "language": null,
+     "stargazers_count": 2,
+     "forks_count": 1,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-09-16T14:49:47Z",
+     "pushed_at": "2026-12-07T08:51:55Z",
+     "html_url": "https://github.com/sigstore/v2-root-signing-staging",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "sigstore"
+     },
+     "name": "vindex-sigstore",
+     "description": "Verifiable Index (VIndex) deployment and mapping functions for monitoring identities in Rekor",
+     "language": "Dockerfile",
+     "stargazers_count": 0,
+     "forks_count": 2,
+     "open_issues_count": 2,
+     "topics": [],
+     "created_at": "2026-11-17T00:12:51Z",
+     "pushed_at": "2026-12-02T18:02:04Z",
+     "html_url": "https://github.com/sigstore/vindex-sigstore",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "ossf"
+     },
+     "name": "wg-japan",
+     "description": "Japan Working Group",
+     "language": null,
+     "stargazers_count": 0,
+     "forks_count": 0,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-10-13T13:15:43Z",
+     "pushed_at": "2026-10-13T13:15:49Z",
+     "html_url": "https://github.com/ossf/wg-japan",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "ossf"
+     },
+     "name": "orbit-definitions",
+     "description": null,
+     "language": null,
+     "stargazers_count": 0,
+     "forks_count": 0,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-09-24T21:10:43Z",
+     "pushed_at": "2026-09-29T14:08:35Z",
+     "html_url": "https://github.com/ossf/orbit-definitions",
+     "private": false
+    }
+   ]
+  },
+  "cncf": {
+   "total_count": 22,
+   "items": [
+    {
+     "owner": {
+      "login": "open-telemetry"
+     },
+     "name": "semantic-conventions-conformance",
+     "description": null,
+     "language": "Python",
+     "stargazers_count": 22,
+     "forks_count": 29,
+     "open_issues_count": 47,
+     "topics": [],
+     "created_at": "2026-08-05T14:26:15Z",
+     "pushed_at": "2026-12-07T17:40:47Z",
+     "html_url": "https://github.com/open-telemetry/semantic-conventions-conformance",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "kubernetes-sigs"
+     },
+     "name": "model-serving-signals",
+     "description": "Model Serving Signals",
+     "language": "Go",
+     "stargazers_count": 22,
+     "forks_count": 17,
+     "open_issues_count": 16,
+     "topics": [
+      "k8s-sig-autoscaling",
+      "k8s-sig-instrumentation",
+      "opentelemetry-genai"
+     ],
+     "created_at": "2026-10-05T08:38:35Z",
+     "pushed_at": "2026-12-07T07:57:19Z",
+     "html_url": "https://github.com/kubernetes-sigs/model-serving-signals",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "open-telemetry"
+     },
+     "name": "semantic-conventions-client-side",
+     "description": null,
+     "language": "Makefile",
+     "stargazers_count": 8,
+     "forks_count": 6,
+     "open_issues_count": 18,
+     "topics": [],
+     "created_at": "2026-08-26T19:10:16Z",
+     "pushed_at": "2026-12-07T15:48:20Z",
+     "html_url": "https://github.com/open-telemetry/semantic-conventions-client-side",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "open-telemetry"
+     },
+     "name": "opentelemetry-go-compile-contrib",
+     "description": "OpenTelemetry Go Compile Contrib",
+     "language": "Go",
+     "stargazers_count": 8,
+     "forks_count": 15,
+     "open_issues_count": 57,
+     "topics": [],
+     "created_at": "2026-08-26T15:48:54Z",
+     "pushed_at": "2026-12-01T21:35:03Z",
+     "html_url": "https://github.com/open-telemetry/opentelemetry-go-compile-contrib",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "open-telemetry"
+     },
+     "name": "shared-workflows",
+     "description": null,
+     "language": "JavaScript",
+     "stargazers_count": 8,
+     "forks_count": 25,
+     "open_issues_count": 18,
+     "topics": [],
+     "created_at": "2026-06-24T18:28:44Z",
+     "pushed_at": "2026-12-07T17:41:01Z",
+     "html_url": "https://github.com/open-telemetry/shared-workflows",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "kubernetes-sigs"
+     },
+     "name": "workload-class",
+     "description": "A high-level Kubernetes control layer for managing workload outcomes and disruption guardrails during maintenance.",
+     "language": "Go",
+     "stargazers_count": 5,
+     "forks_count": 3,
+     "open_issues_count": 29,
+     "topics": [],
+     "created_at": "2026-10-05T09:19:39Z",
+     "pushed_at": "2026-12-04T01:21:11Z",
+     "html_url": "https://github.com/kubernetes-sigs/workload-class",
+     "private": false
+    }
+   ]
+  },
+  "mozilla": {
+   "total_count": 40,
+   "items": [
+    {
+     "owner": {
+      "login": "mozilla"
+     },
+     "name": "lit-web-components",
+     "description": "Mozilla Nova-styled web components written in TypeScript with Lit.",
+     "language": "TypeScript",
+     "stargazers_count": 8,
+     "forks_count": 3,
+     "open_issues_count": 5,
+     "topics": [],
+     "created_at": "2026-08-10T18:13:32Z",
+     "pushed_at": "2026-12-07T14:50:23Z",
+     "html_url": "https://github.com/mozilla/lit-web-components",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "mozilla"
+     },
+     "name": "interop-stack-rank",
+     "description": "A web app to let developers rank interop proposals",
+     "language": "TypeScript",
+     "stargazers_count": 8,
+     "forks_count": 0,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-10-07T15:41:44Z",
+     "pushed_at": "2026-10-08T13:11:26Z",
+     "html_url": "https://github.com/mozilla/interop-stack-rank",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "mozilla-ai"
+     },
+     "name": "pi-otari",
+     "description": "Token usage and spend tracking across your Pi agent sessions with otari.ai",
+     "language": "TypeScript",
+     "stargazers_count": 7,
+     "forks_count": 4,
+     "open_issues_count": 5,
+     "topics": [
+      "agentic-coding",
+      "llms",
+      "pi-coding-agent"
+     ],
+     "created_at": "2026-07-20T10:44:52Z",
+     "pushed_at": "2026-12-03T17:40:31Z",
+     "html_url": "https://github.com/mozilla-ai/pi-otari",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "mozilla"
+     },
+     "name": "terraform-provider-anthropic",
+     "description": null,
+     "language": "Go",
+     "stargazers_count": 6,
+     "forks_count": 1,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-10-21T20:18:37Z",
+     "pushed_at": "2026-11-30T16:53:26Z",
+     "html_url": "https://github.com/mozilla/terraform-provider-anthropic",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "mozilla-ai"
+     },
+     "name": "tumo",
+     "description": "Material for the tumo workshops",
+     "language": "Python",
+     "stargazers_count": 5,
+     "forks_count": 0,
+     "open_issues_count": 14,
+     "topics": [],
+     "created_at": "2026-06-16T12:10:28Z",
+     "pushed_at": "2026-10-13T05:24:07Z",
+     "html_url": "https://github.com/mozilla-ai/tumo",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "mozilla"
+     },
+     "name": "markfluence",
+     "description": "Markdown-centric Confluence cli tool",
+     "language": "Go",
+     "stargazers_count": 4,
+     "forks_count": 1,
+     "open_issues_count": 26,
+     "topics": [],
+     "created_at": "2026-07-22T22:54:50Z",
+     "pushed_at": "2026-12-03T08:24:16Z",
+     "html_url": "https://github.com/mozilla/markfluence",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "mozilla"
+     },
+     "name": "perf-labs",
+     "description": "Repository for performance-related static dashboards.",
+     "language": "HTML",
+     "stargazers_count": 2,
+     "forks_count": 3,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-06-18T17:20:13Z",
+     "pushed_at": "2026-11-03T17:38:24Z",
+     "html_url": "https://github.com/mozilla/perf-labs",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "mozilla"
+     },
+     "name": "mozalert",
+     "description": "Telemetry Alerting System and Dashboard",
+     "language": "Python",
+     "stargazers_count": 2,
+     "forks_count": 2,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-07-29T12:54:58Z",
+     "pushed_at": "2026-12-03T17:41:17Z",
+     "html_url": "https://github.com/mozilla/mozalert",
+     "private": false
+    }
+   ]
+  },
+  "eclipse": {
+   "total_count": 2,
+   "items": [
+    {
+     "owner": {
+      "login": "eclipse-ee4j"
+     },
+     "name": "coffeebuilder-website",
+     "description": "Eclipse Coffeebuild project website",
+     "language": "HTML",
+     "stargazers_count": 1,
+     "forks_count": 0,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-09-09T14:27:45Z",
+     "pushed_at": "2026-10-07T12:28:26Z",
+     "html_url": "https://github.com/eclipse-ee4j/coffeebuilder-website",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "eclipse-ee4j"
+     },
+     "name": "coffeebuilder",
+     "description": "Eclipse coffeebuilder project",
+     "language": "Java",
+     "stargazers_count": 1,
+     "forks_count": 0,
+     "open_issues_count": 0,
+     "topics": [],
+     "created_at": "2026-09-09T14:24:41Z",
+     "pushed_at": "2026-10-06T01:45:46Z",
+     "html_url": "https://github.com/eclipse-ee4j/coffeebuilder",
+     "private": false
+    }
+   ]
+  },
+  "company": {
+   "total_count": 511,
+   "items": [
+    {
+     "owner": {
+      "login": "google"
+     },
+     "name": "elephant-goldfish-model",
+     "description": "Open-source plugin for designing and reviewing software with agents",
+     "language": "Python",
+     "stargazers_count": 25759,
+     "forks_count": 1912,
+     "open_issues_count": 161,
+     "topics": [
+      "agent-skills",
+      "ai-agents",
+      "antigravity",
+      "claude-code",
+      "claude-code-plugin"
+     ],
+     "created_at": "2026-09-13T16:31:06Z",
+     "pushed_at": "2026-12-07T14:12:40Z",
+     "html_url": "https://github.com/google/elephant-goldfish-model",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "google"
+     },
+     "name": "artemis",
+     "description": "ARTEMIS turns natural-language instructions into reliable Android automation.",
+     "language": "Python",
+     "stargazers_count": 18486,
+     "forks_count": 2076,
+     "open_issues_count": 196,
+     "topics": [
+      "ai-agents",
+      "android",
+      "google",
+      "test-automation",
+      "testing"
+     ],
+     "created_at": "2026-08-13T17:59:37Z",
+     "pushed_at": "2026-10-01T21:37:15Z",
+     "html_url": "https://github.com/google/artemis",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "microsoft"
+     },
+     "name": "TokenEconomizer",
+     "description": "Experience-Driven Black-Box Cost Control for Coding Agents",
+     "language": "Python",
+     "stargazers_count": 8451,
+     "forks_count": 611,
+     "open_issues_count": 43,
+     "topics": [
+      "agentic-ai",
+      "agentic-coding",
+      "ai-coding",
+      "ai-coding-assistant",
+      "anthropic"
+     ],
+     "created_at": "2026-10-13T04:16:50Z",
+     "pushed_at": "2026-12-01T06:30:32Z",
+     "html_url": "https://github.com/microsoft/TokenEconomizer",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "microsoft"
+     },
+     "name": "skill-recorder",
+     "description": "Desktop app that records your on-screen work session and uses the GitHub Copilot SDK to reconstruct it as an intent",
+     "language": "TypeScript",
+     "stargazers_count": 5986,
+     "forks_count": 674,
+     "open_issues_count": 52,
+     "topics": [
+      "agent-skills",
+      "ai-agents",
+      "automation",
+      "copilot",
+      "copilot-cli"
+     ],
+     "created_at": "2026-07-29T18:16:14Z",
+     "pushed_at": "2026-11-25T11:44:37Z",
+     "html_url": "https://github.com/microsoft/skill-recorder",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "google"
+     },
+     "name": "mantis",
+     "description": "A modular, stack-agnostic toolkit for AI coding agents to autonomously find, reproduce, and patch vulnerabilities.",
+     "language": "Python",
+     "stargazers_count": 2954,
+     "forks_count": 263,
+     "open_issues_count": 18,
+     "topics": [
+      "adk",
+      "adk-python",
+      "ai-agents",
+      "antigravity",
+      "antigravity-cli"
+     ],
+     "created_at": "2026-06-15T20:58:00Z",
+     "pushed_at": "2026-12-07T17:36:07Z",
+     "html_url": "https://github.com/google/mantis",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "microsoft"
+     },
+     "name": "Mage",
+     "description": null,
+     "language": "Python",
+     "stargazers_count": 1813,
+     "forks_count": 186,
+     "open_issues_count": 25,
+     "topics": [
+      "computer-use",
+      "computer-use-agent",
+      "flow-matching",
+      "gui-agent",
+      "image-editing"
+     ],
+     "created_at": "2026-06-15T07:22:30Z",
+     "pushed_at": "2026-11-02T16:02:14Z",
+     "html_url": "https://github.com/microsoft/Mage",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "microsoft"
+     },
+     "name": "Zoomit-Mac",
+     "description": "Sysinternals ZoomIt for MacOS",
+     "language": "Swift",
+     "stargazers_count": 1097,
+     "forks_count": 54,
+     "open_issues_count": 30,
+     "topics": [],
+     "created_at": "2026-07-02T17:07:29Z",
+     "pushed_at": "2026-11-28T04:52:11Z",
+     "html_url": "https://github.com/microsoft/Zoomit-Mac",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "microsoft"
+     },
+     "name": "Procexp-Mac",
+     "description": "Process Explorer for MacOS",
+     "language": "Swift",
+     "stargazers_count": 1096,
+     "forks_count": 35,
+     "open_issues_count": 10,
+     "topics": [],
+     "created_at": "2026-07-06T21:43:46Z",
+     "pushed_at": "2026-11-23T22:43:14Z",
+     "html_url": "https://github.com/microsoft/Procexp-Mac",
+     "private": false
+    }
+   ]
+  }
+ }
+}

@@ -72,8 +72,8 @@ console.log(`snapshot guides: ${guides}`);
 try {
   const { mkdirSync } = await import("node:fs");
   mkdirSync(join(dest, "guides"), { recursive: true });
-  cpSync(join("data", "explore-snapshot.json"), join(dest, "guides", "explore-snapshot.json"));
-  console.log("explore snapshot: copied");
+  for (const f of ["explore-snapshot.json", "communities-snapshot.json"]) cpSync(join("data", f), join(dest, "guides", f));
+  console.log("explore + communities snapshots: copied");
 } catch (e) {
   console.log(`explore snapshot: skipped (${e.message})`);
 }

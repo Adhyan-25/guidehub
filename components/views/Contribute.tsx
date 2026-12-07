@@ -7,6 +7,7 @@ import { SaveIssueButton } from "../account";
 import { useLive } from "../live";
 import { useGuide } from "../state";
 import { CiteLink, Icon, SectionTitle, githubUrl } from "../ui";
+import { Communities } from "./Communities";
 import { RepoHeader } from "./Overview";
 
 const KIND: Record<SpotKind, { label: string; color: string }> = {
@@ -86,6 +87,8 @@ export function ContributeView() {
           </div>
         </>
       )}
+
+      <Communities />
     </div>
   );
 }

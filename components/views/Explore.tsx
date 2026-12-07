@@ -298,7 +298,7 @@ function GuideButton({ owner, name }: { owner: string; name: string }) {
   );
 }
 
-function RepoCard({ r }: { r: ExploreRepo }) {
+export function RepoCard({ r, createdAt }: { r: ExploreRepo; createdAt?: string }) {
   return (
     <article className="retro flex h-full flex-col p-5">
       <div className="flex items-start gap-3">
@@ -325,7 +325,7 @@ function RepoCard({ r }: { r: ExploreRepo }) {
         <span>★ {compact(r.stars)}</span>
         <span>{compact(r.forks)} forks</span>
         <span>{compact(r.openIssues)} open</span>
-        <span className="text-muted">pushed {ago(r.pushedAt)}</span>
+        <span className="text-muted">{createdAt ? `opened ${ago(createdAt)}` : `pushed ${ago(r.pushedAt)}`}</span>
         <span className="ml-auto">
           <GuideButton owner={r.owner} name={r.name} />
         </span>
