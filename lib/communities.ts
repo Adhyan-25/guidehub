@@ -9,10 +9,22 @@ export interface Community {
   name: string;
   blurb: string;
   orgs: string[];
+  /** GitHub qualifiers to use instead of orgs: finds active repos (pushed recently), not new ones. */
+  search?: string;
+  /** Where the community lists itself, e.g. the GSoC organizations page. */
+  more?: { label: string; url: string };
 }
 
-// Ordered by how many new public repos each opened in the 6 months before the snapshot (OpenJS: not in it).
+// GSoC first; the rest ordered by how many new public repos each opened in the 6 months before the snapshot (OpenJS: not in it).
 export const COMMUNITIES: Community[] = [
+  {
+    id: "gsoc",
+    name: "Google Summer of Code",
+    blurb: "Active repos tagged #gsoc: projects that mentor GSoC contributors. Check the official org list for this year's orgs and ideas.",
+    orgs: [],
+    search: "topic:gsoc",
+    more: { label: "GSoC organizations", url: "https://summerofcode.withgoogle.com/programs" },
+  },
   { id: "company", name: "Company open source", blurb: "Google, Microsoft and Meta research open new projects almost every day.", orgs: ["google", "microsoft", "facebookresearch"] },
   { id: "apache", name: "Apache Software Foundation", blurb: "Data, big-data and server projects run by the ASF.", orgs: ["apache"] },
   { id: "ai", name: "Open AI & ML", blurb: "PyTorch and Hugging Face libraries, models and tools.", orgs: ["pytorch", "huggingface"] },
@@ -28,7 +40,7 @@ export const COMMUNITIES: Community[] = [
 export const NEW_REPO_DAYS = 180;
 
 export interface CommunityResult {
-  /** New public repos the community opened in the last NEW_REPO_DAYS days. */
+  /** New public repos the community opened in the last NEW_REPO_DAYS days (active repos for a `search` community). */
   total: number;
   repos: (ExploreRepo & { createdAt: string })[];
   webUrl: string;
@@ -38,6 +50,7 @@ export interface CommunityResult {
 /** New, unarchived public repos (GitHub search leaves out forks and private repos by default) from the community's orgs, most-starred first. */
 export function communitySearchString(c: Community, now = new Date()): string {
   const since = new Date(now.getTime() - NEW_REPO_DAYS * 86_400_000).toISOString().slice(0, 10);
+  if (c.search) return `${c.search} pushed:>${since} archived:false`;
   return [...c.orgs.map((o) => `org:${o}`), `created:>${since}`, "archived:false"].join(" ");
 }
 

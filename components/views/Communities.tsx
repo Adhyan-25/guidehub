@@ -54,8 +54,8 @@ export function Communities() {
         Communities opening new projects
       </SectionTitle>
       <p className="max-w-[66ch] text-[15px]">
-        Open source communities that published new public repos in the last {NEW_REPO_DAYS} days. New projects are a good way in: the code is small, and the
-        maintainers are still deciding how things work.
+        Open source communities that published new public repos in the last {NEW_REPO_DAYS} days, plus active Google Summer of Code projects. New projects
+        are a good way in: the code is small, and the maintainers are still deciding how things work.
       </p>
       <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Community">
         {COMMUNITIES.map((x) => (
@@ -68,12 +68,17 @@ export function Communities() {
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg leading-tight">{c.name}</p>
           <p className="text-sm">{c.blurb}</p>
-          <p className="mt-1 text-xs text-muted">GitHub orgs: {c.orgs.join(", ")}</p>
+          <p className="mt-1 text-xs text-muted">{c.search ? `GitHub search: ${c.search}` : `GitHub orgs: ${c.orgs.join(", ")}`}</p>
+          {c.more && (
+            <a href={c.more.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline">
+              {c.more.label} <Icon name="ext" size={14} />
+            </a>
+          )}
         </div>
         {state.status === "ok" && (
           <span className="text-center">
             <span className="font-display block text-3xl leading-none">{state.data.total}</span>
-            <span className="text-xs">new repos</span>
+            <span className="text-xs">{c.search ? "active repos" : "new repos"}</span>
           </span>
         )}
       </div>
@@ -84,11 +89,11 @@ export function Communities() {
           <p className="flex-1">Couldn&apos;t load new repos: {state.message}</p>
         </div>
       ) : !state.data.repos.length ? (
-        <p className="retro mt-4 p-4 text-[15px]">No new public repos from {c.name} in the last {NEW_REPO_DAYS} days.</p>
+        <p className="retro mt-4 p-4 text-[15px]">No {c.search ? "active" : "new public"} repos from {c.name} in the last {NEW_REPO_DAYS} days.</p>
       ) : (
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {state.data.repos.map((r) => (
-            <RepoCard key={r.url} r={r} createdAt={r.createdAt} />
+            <RepoCard key={r.url} r={r} createdAt={c.search ? undefined : r.createdAt} />
           ))}
         </div>
       )}

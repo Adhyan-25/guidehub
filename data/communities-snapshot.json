@@ -1,7 +1,163 @@
 {
  "fetchedAt": "2026-12-07T17:45:00Z",
- "source": "api.github.com search (unauthenticated): org:… created:>2026-06-10 archived:false, sort by stars; copied for the static preview. OpenJS could not be fetched.",
+ "source": "api.github.com search (unauthenticated): org:… created:>2026-06-10 archived:false, sort by stars; copied for the static preview. GSoC (2026-12-07T18:05Z): topic:gsoc pushed:>2026-06-10 archived:false. OpenJS could not be fetched.",
  "communities": {
+  "gsoc": {
+   "total_count": 114,
+   "items": [
+    {
+     "owner": {
+      "login": "meshery"
+     },
+     "name": "meshery",
+     "description": "Meshery, the cloud native manager",
+     "language": "Go",
+     "stargazers_count": 12437,
+     "forks_count": 4409,
+     "open_issues_count": 3010,
+     "topics": [
+      "cloud-native",
+      "cncf",
+      "control-plane",
+      "gitops",
+      "golang"
+     ],
+     "created_at": "2018-11-14T13:41:00Z",
+     "pushed_at": "2026-12-07T18:02:17Z",
+     "html_url": "https://github.com/meshery/meshery",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "pollinations"
+     },
+     "name": "pollinations",
+     "description": "Your Friendly Open-Source Gen-AI Platform",
+     "language": "TypeScript",
+     "stargazers_count": 5359,
+     "forks_count": 1264,
+     "open_issues_count": 554,
+     "topics": [
+      "colaboratory",
+      "colaboratory-notebook",
+      "diffusion",
+      "gan",
+      "generative"
+     ],
+     "created_at": "2021-04-15T10:57:14Z",
+     "pushed_at": "2026-12-07T18:03:24Z",
+     "html_url": "https://github.com/pollinations/pollinations",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "cncf"
+     },
+     "name": "mentoring",
+     "description": "👩🏿‍🎓👨🏽‍🎓👩🏻‍🎓CNCF Mentoring + LFX + Summer of Code",
+     "language": "JavaScript",
+     "stargazers_count": 3174,
+     "forks_count": 836,
+     "open_issues_count": 86,
+     "topics": [
+      "cncf",
+      "gsoc",
+      "gsod",
+      "mentorship"
+     ],
+     "created_at": "2017-02-08T14:45:33Z",
+     "pushed_at": "2026-12-07T06:05:01Z",
+     "html_url": "https://github.com/cncf/mentoring",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "metacall"
+     },
+     "name": "core",
+     "description": "MetaCall: The ultimate polyglot programming experience.",
+     "language": "C++",
+     "stargazers_count": 1835,
+     "forks_count": 294,
+     "open_issues_count": 113,
+     "topics": [
+      "c",
+      "cpp",
+      "docker",
+      "faas",
+      "ffi"
+     ],
+     "created_at": "2018-12-26T22:02:57Z",
+     "pushed_at": "2026-12-05T00:17:29Z",
+     "html_url": "https://github.com/metacall/core",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "commons-app"
+     },
+     "name": "apps-android-commons",
+     "description": "The Wikimedia Commons Android app allows users to upload pictures from their Android phone/tablet to Wikimedia Commons",
+     "language": "Kotlin",
+     "stargazers_count": 1221,
+     "forks_count": 1422,
+     "open_issues_count": 773,
+     "topics": [
+      "android",
+      "commons",
+      "good-first-issue",
+      "gsoc",
+      "hacktoberfest"
+     ],
+     "created_at": "2015-09-07T05:23:27Z",
+     "pushed_at": "2026-12-07T13:55:35Z",
+     "html_url": "https://github.com/commons-app/apps-android-commons",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "SammanSarkar"
+     },
+     "name": "GSoC_archive_2025",
+     "description": "Accepted GSoC 2025 proposals archive for reference and inspiration from the community.",
+     "language": null,
+     "stargazers_count": 1056,
+     "forks_count": 139,
+     "open_issues_count": 3,
+     "topics": [
+      "accepted-gsoc-proposals",
+      "gsoc",
+      "gsoc-proposals"
+     ],
+     "created_at": "2025-05-08T13:43:49Z",
+     "pushed_at": "2026-11-29T05:05:32Z",
+     "html_url": "https://github.com/SammanSarkar/GSoC_archive_2025",
+     "private": false
+    },
+    {
+     "owner": {
+      "login": "openfoodfacts"
+     },
+     "name": "openfoodfacts-androidapp",
+     "description": "(Legacy) Native version of Open Food Facts on Android - Coders & Decoders welcome 🤳🥫",
+     "language": "Kotlin",
+     "stargazers_count": 810,
+     "forks_count": 458,
+     "open_issues_count": 389,
+     "topics": [
+      "android",
+      "crowdsourcing",
+      "environment",
+      "food",
+      "gsoc"
+     ],
+     "created_at": "2015-05-06T18:09:55Z",
+     "pushed_at": "2026-12-07T09:47:01Z",
+     "html_url": "https://github.com/openfoodfacts/openfoodfacts-androidapp",
+     "private": false
+    }
+   ]
+  },
   "apache": {
    "total_count": 78,
    "items": [
