@@ -7,8 +7,8 @@ import { getStore, type Job } from "../store";
 import { parseGitHubUrl } from "../github";
 import type { Repo } from "../types";
 import { analyze, repoSlug, type RawFile } from "./analyze";
-import { LIMITS, languageOf, skipReason } from "./filter";
-import { fetchCompare, fetchMeta, fetchRawFile, fetchTarball, ImportError, type RepoMeta } from "./github";
+import { isTestPath, LIMITS, languageOf, skipReason } from "./filter";
+import { fetchCompare, fetchMeta, fetchRawFile, fetchTarball, fetchTree, ImportError, type RepoMeta } from "./github";
 import { readTarGz } from "./tar";
 import { findHelpSpots } from "../contribute";
 import { enrichGuide } from "../model/enrich";
@@ -56,6 +56,52 @@ export async function importRepo(owner: string, name: string, report: Report, si
     }
   }
 
+  // Big repos skip the tarball: pick the most useful files from the tree and fetch them one by one.
+  const files = meta.sizeKb * 1024 > LIMITS.maxUnpackedBytes ? null : await fullFiles(meta, report, signal).catch((e) => {
+    if (e instanceof ImportError && e.code === "too_large") return null;
+    throw e;
+  });
+  const { raw, tree, bytes, skipped, note } = files ?? (await partialFiles(meta, report, signal));
+
+  await report("Parse", 0.7, `Parsing ${raw.length} files`);
+  const repo = analyze(meta, raw, tree, { treeFiles: tree.length, indexedFiles: raw.length, indexedBytes: bytes, skipped }, started);
+  if (note) repo.unknowns = [note, ...repo.unknowns];
+
+  const final = provider ? await explain(repo, report, signal) : repo;
+
+  await report("Index", 0.92, "Saving files, chunks and guide");
+  final.helpCount = findHelpSpots(final).length;
+  final.tree = tree;
+  final.refresh = { mode: "full", from: existing?.commitSha, to: meta.commitSha, changed: raw.length, removed: 0, at: new Date().toISOString() };
+  await store.saveRepo(final);
+  return { repo: final, cached: false };
+}
+
+type Picked = { raw: RawFile[]; tree: string[]; bytes: number; skipped: Record<string, number>; note?: string };
+
+/** Keep files in order until the file or byte budget runs out; everything else is counted with its reason. */
+function pick(entries: { path: string; size: number; data?: Buffer }[], maxFiles: number, skipped: Record<string, number>) {
+  const kept: typeof entries = [];
+  let bytes = 0;
+  for (const e of entries) {
+    let reason = skipReason(e.path, e.size, e.data);
+    if (!reason && kept.length >= maxFiles) reason = "over file limit";
+    if (!reason && bytes + e.size > LIMITS.maxIndexedBytes) reason = "over size budget";
+    if (reason) {
+      skipped[reason] = (skipped[reason] ?? 0) + 1;
+      continue;
+    }
+    bytes += e.size;
+    kept.push(e);
+  }
+  return { kept, bytes };
+}
+
+const toRaw = (path: string, data: Buffer): RawFile => ({ path, language: languageOf(path), content: data.toString("utf8").replace(/\r\n/g, "\n") });
+// Shallow paths first, so a budget cut drops deep files rather than the README.
+const byDepth = (a: { path: string }, b: { path: string }) => a.path.split("/").length - b.path.split("/").length || a.path.localeCompare(b.path);
+
+async function fullFiles(meta: RepoMeta, report: Report, signal: AbortSignal): Promise<Picked> {
   await report("Download", 0.2, `Downloading ${meta.commitSha.slice(0, 7)}`);
   let lastTick = 0;
   const gz = await fetchTarball(meta, signal, (n) => {
@@ -64,7 +110,6 @@ export async function importRepo(owner: string, name: string, report: Report, si
       void report("Download", 0.2 + Math.min(0.25, (n / LIMITS.maxTarballBytes) * 2), `Downloaded ${(n / 1024 / 1024).toFixed(1)} MB`);
     }
   });
-
   await report("Filter", 0.5, "Unpacking and filtering files");
   let entries;
   try {
@@ -73,42 +118,55 @@ export async function importRepo(owner: string, name: string, report: Report, si
     throw new ImportError("The archive could not be unpacked within the size limit.", "too_large");
   }
   if (!entries.length) throw new ImportError("The repository has no files.", "empty");
-
   const skipped: Record<string, number> = {};
+  const { kept, bytes } = pick(entries.sort(byDepth), LIMITS.maxIndexedFiles, skipped);
+  if (!kept.length) throw new ImportError("No readable source files were left after filtering.", "empty");
+  return { raw: kept.map((e) => toRaw(e.path, e.data!)), tree: entries.map((e) => e.path), bytes, skipped };
+}
+
+/** Most files a partial import downloads one by one (raw downloads don't count against the API limit). */
+const PARTIAL_MAX_FILES = 250;
+/** Folders that explain less about how the code works (docs, assets, dot-folders like .github): picked after everything else. */
+const LATER = /(^|\/)(\.[^/]+|docs?|examples?|samples?|website|site|assets?|static|public|third_party|fixtures?|testdata|locales?|i18n)\//i;
+
+/** Big repos: choose files from the tree (source before tests and docs, shallow before deep), then fetch only those. */
+async function partialFiles(meta: RepoMeta, report: Report, signal: AbortSignal): Promise<Picked> {
+  await report("Download", 0.2, "Large repository: reading the file list");
+  const { files, truncated } = await fetchTree(meta, signal);
+  if (!files.length) throw new ImportError("The repository has no files.", "empty");
+  const later = (p: string) => (isTestPath(p) || LATER.test(p) ? 1 : 0);
+  files.sort((a, b) => later(a.path) - later(b.path) || byDepth(a, b));
+  const skipped: Record<string, number> = {};
+  const { kept } = pick(files, PARTIAL_MAX_FILES, skipped);
+
   const raw: RawFile[] = [];
   let bytes = 0;
-  // Shallow paths first, so a budget cut drops deep files rather than the README.
-  entries.sort((a, b) => a.path.split("/").length - b.path.split("/").length || a.path.localeCompare(b.path));
-  for (const e of entries) {
-    let reason = skipReason(e.path, e.size, e.data);
-    if (!reason && raw.length >= LIMITS.maxIndexedFiles) reason = "over file limit";
-    if (!reason && bytes + e.size > LIMITS.maxIndexedBytes) reason = "over size budget";
-    if (reason) {
-      skipped[reason] = (skipped[reason] ?? 0) + 1;
-      continue;
-    }
-    bytes += e.size;
-    raw.push({ path: e.path, language: languageOf(e.path), content: e.data.toString("utf8").replace(/\r\n/g, "\n") });
-  }
-  if (!raw.length) throw new ImportError("No readable source files were left after filtering.", "empty");
-
-  await report("Parse", 0.7, `Parsing ${raw.length} files`);
-  const repo = analyze(
-    meta,
-    raw,
-    entries.map((e) => e.path),
-    { treeFiles: entries.length, indexedFiles: raw.length, indexedBytes: bytes, skipped },
-    started,
+  let done = 0;
+  const queue = [...kept];
+  await Promise.all(
+    Array.from({ length: Math.min(8, queue.length) }, async () => {
+      for (let f = queue.shift(); f; f = queue.shift()) {
+        const data = await fetchRawFile(meta.owner, meta.name, meta.commitSha, f.path, signal).catch((e) => {
+          if (signal.aborted) throw e;
+          return null; // one missing file shouldn't sink the guide
+        });
+        const reason = data ? skipReason(f.path, data.length, data) : "download failed";
+        if (reason) skipped[reason] = (skipped[reason] ?? 0) + 1;
+        else {
+          raw.push(toRaw(f.path, data!));
+          bytes += data!.length;
+        }
+        if (++done % 10 === 0) await report("Download", 0.2 + 0.3 * (done / kept.length), `Fetched ${done}/${kept.length} files`);
+      }
+    }),
   );
-
-  const final = provider ? await explain(repo, report, signal) : repo;
-
-  await report("Index", 0.92, "Saving files, chunks and guide");
-  final.helpCount = findHelpSpots(final).length;
-  final.tree = entries.map((e) => e.path);
-  final.refresh = { mode: "full", from: existing?.commitSha, to: meta.commitSha, changed: raw.length, removed: 0, at: new Date().toISOString() };
-  await store.saveRepo(final);
-  return { repo: final, cached: false };
+  if (!raw.length) throw new ImportError("No readable source files were left after filtering.", "empty");
+  raw.sort(byDepth);
+  const mb = Math.round(meta.sizeKb / 1024);
+  const note =
+    `Partial import: this repository is large${mb ? ` (about ${mb} MB)` : ""}, so GuideHub indexed ${raw.length} of ${files.length} files, ` +
+    `source code first, then tests and docs.${truncated ? " GitHub listed only part of the file tree." : ""} Answers can miss files that were not indexed.`;
+  return { raw, tree: files.map((f) => f.path), bytes, skipped, note };
 }
 
 /** Most files a smart refresh will fetch one by one; past this a tarball is cheaper. */

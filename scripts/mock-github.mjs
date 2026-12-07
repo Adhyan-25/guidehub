@@ -91,6 +91,15 @@ createServer((req, res) => {
         permissions: req.headers.authorization ? { admin: false, push: parts[1].toLowerCase() === login.toLowerCase(), pull: true } : undefined }, req);
     }
     if (parts[3] === "commits") return json(res, 200, { sha: git(dir, "rev-parse", "HEAD") }, req);
+    if (parts[3] === "git" && parts[4] === "trees") {
+      // "<mode> <type> <sha> <size>\t<path>" per line
+      const tree = git(dir, "ls-tree", "-r", "-l", parts[5]).split("\n").filter(Boolean).map((l) => {
+        const [info, path] = l.split("\t");
+        const [, type, , size] = info.split(/\s+/);
+        return { path, type, size: Number(size) || 0 };
+      });
+      return json(res, 200, { tree, truncated: false }, req);
+    }
     if (parts[3] === "compare") {
       const [base, head] = parts.slice(4).join("/").split("...");
       try {

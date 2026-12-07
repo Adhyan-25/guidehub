@@ -68,7 +68,6 @@ export async function fetchMeta(owner: string, name: string, signal: AbortSignal
     name: string;
   }>(`${api()}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`, signal);
   if (r.private) throw new ImportError("Only public repositories are supported.", "private");
-  if (r.size * 1024 > LIMITS.maxUnpackedBytes) throw new ImportError("This repository is larger than the import limit.", "too_large");
   const c = await getJson<{ sha: string }>(
     `${api()}/repos/${encodeURIComponent(r.owner.login)}/${encodeURIComponent(r.name)}/commits/${encodeURIComponent(r.default_branch)}`,
     signal,
@@ -80,6 +79,25 @@ export async function fetchMeta(owner: string, name: string, signal: AbortSignal
     defaultBranch: r.default_branch,
     commitSha: c.sha,
     sizeKb: r.size,
+  };
+}
+
+/** Every file path and size at the commit, without downloading anything (for repos too big for the tarball). */
+export async function fetchTree(meta: RepoMeta, signal: AbortSignal): Promise<{ files: { path: string; size: number }[]; truncated: boolean }> {
+  type Tree = { tree: { path: string; type: string; sha: string; size?: number }[]; truncated?: boolean };
+  const base = `${api()}/repos/${encodeURIComponent(meta.owner)}/${encodeURIComponent(meta.name)}/git/trees/`;
+  const get = (sha: string, recursive: boolean) => getJson<Tree>(`${base}${sha}${recursive ? "?recursive=1" : ""}`, signal);
+  const blobs = (t: Tree, prefix: string) => t.tree.filter((e) => e.type === "blob").map((e) => ({ path: prefix + e.path, size: e.size ?? 0 }));
+
+  const all = await get(meta.commitSha, true);
+  if (!all.truncated) return { files: blobs(all, ""), truncated: false };
+  // GitHub cuts one listing off at ~100k entries (often inside a huge docs folder): list each top-level folder on its own.
+  const top = await get(meta.commitSha, false);
+  const dirs = top.tree.filter((e) => e.type === "tree").slice(0, 40);
+  const subs = await Promise.all(dirs.map((d) => get(d.sha, true)));
+  return {
+    files: [...blobs(top, ""), ...subs.flatMap((t, k) => blobs(t, `${dirs[k].path}/`))],
+    truncated: subs.some((t) => t.truncated) || top.tree.filter((e) => e.type === "tree").length > dirs.length,
   };
 }
 
