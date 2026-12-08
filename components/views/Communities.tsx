@@ -29,6 +29,19 @@ async function load(c: Community, signal: AbortSignal): Promise<CommunityResult>
   return { ...mapCommunity(c, raw, new Date(snap.fetchedAt)), snapshotAt: snap.fetchedAt };
 }
 
+/** The "Communities" page: its own sidebar section, independent of the open guide. */
+export function CommunitiesView() {
+  return (
+    <div>
+      <header className="retro relative overflow-hidden !bg-mint/40 p-6 sm:p-8">
+        <h1 className="font-display max-w-[20ch] text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.02]">Communities</h1>
+        <p className="mt-3 max-w-[58ch] text-[16px]">Open source communities starting new projects, and Google Summer of Code organisations to contribute to.</p>
+      </header>
+      <Communities />
+    </div>
+  );
+}
+
 export function Communities() {
   const [c, setC] = useState(COMMUNITIES[0]);
   const [state, setState] = useState<Load>({ status: "loading" });

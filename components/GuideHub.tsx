@@ -15,6 +15,7 @@ import { AskView } from "./views/Ask";
 import { ContributeView } from "./views/Contribute";
 import { ExploreView } from "./views/Explore";
 import { ProfileView } from "./views/Profile";
+import { CommunitiesView } from "./views/Communities";
 import { AccountButton } from "./account";
 import { RetroSelect } from "./RetroSelect";
 
@@ -61,7 +62,7 @@ function Shell() {
   useEffect(() => {
     if (inGuide) setNoGuide(false);
   }, [inGuide]);
-  const isWide = isHome || view === "explore" || view === "profile";
+  const isWide = isHome || view === "explore" || view === "profile" || view === "communities";
 
   return (
     <div className="relative min-h-screen p-0 sm:p-4 lg:p-6">
@@ -102,6 +103,7 @@ function Shell() {
             {!noGuide && NAV.map((n) => (
               <NavItem key={n.view} active={view === n.view} icon={n.icon} label={n.label} onClick={() => go(n.view)} />
             ))}
+            <NavItem active={view === "communities"} icon="compass" label="Communities" onClick={() => go("communities")} />
           </nav>
           <div className="mt-auto hidden p-5 lg:block [@media(max-height:820px)]:!hidden">
             <ImportPromo />
@@ -111,7 +113,7 @@ function Shell() {
 
         {/* Center */}
         <main id="main" className="min-w-0 bg-paper px-4 pb-16 pt-5 sm:px-7 lg:pt-7">
-          {view !== "explore" && view !== "profile" && (
+          {view !== "explore" && view !== "profile" && view !== "communities" && (
             <div className="sticky top-0 z-30 -mx-4 -mt-5 bg-paper/85 px-4 pb-3 pt-5 backdrop-blur-md sm:-mx-7 sm:px-7 lg:-mt-7 lg:pt-7">
               <TopBar />
             </div>
@@ -126,6 +128,7 @@ function Shell() {
             {view === "contribute" && <ContributeView />}
             {view === "explore" && <ExploreView />}
             {view === "profile" && <ProfileView />}
+            {view === "communities" && <CommunitiesView />}
           </div>
         </main>
 
@@ -227,7 +230,7 @@ function TopBar() {
       <button
         className="retro-sm lift grid h-11 w-11 shrink-0 place-items-center"
         aria-label="Back to guides"
-        onClick={() => (view === "home" ? undefined : go(view === "overview" || view === "explore" || view === "profile" ? "home" : "overview"))}
+        onClick={() => (view === "home" ? undefined : go(view === "overview" || view === "explore" || view === "profile" || view === "communities" ? "home" : "overview"))}
       >
         <Icon name="back" />
       </button>

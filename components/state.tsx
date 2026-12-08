@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { SAMPLES } from "@/lib/samples";
 import type { Citation, Repo } from "@/lib/types";
 
-export const VIEWS = ["home", "overview", "reading", "architecture", "files", "ask", "contribute", "explore", "profile"] as const;
+export const VIEWS = ["home", "overview", "reading", "architecture", "files", "ask", "contribute", "communities", "explore", "profile"] as const;
 export type View = (typeof VIEWS)[number];
 
 /** Summary of a stored (imported) guide, as /api/repos returns it. */
