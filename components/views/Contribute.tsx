@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { findHelpSpots, issuesSearchUrl, type Effort, type HelpSpot, type Issue, type SpotKind } from "@/lib/contribute";
+import { findHelpSpots, issuesSearchUrl, pickIssues, type Effort, type HelpSpot, type Issue, type SpotKind } from "@/lib/contribute";
 import { SAMPLES } from "@/lib/samples";
 import { SaveIssueButton } from "../account";
 import { useLive } from "../live";
@@ -91,6 +91,30 @@ export function ContributeView() {
   );
 }
 
+/** "Picked for you": the 3 open issues closest to what this person has read. */
+function Picks({ picks }: { picks: { issue: Issue; why: string }[] }) {
+  if (!picks.length) return null;
+  return (
+    <div className="retro !bg-sun-soft p-4">
+      <p className="font-display text-lg">Picked for you</p>
+      <p className="text-sm text-muted">Starter issues that touch the files you&apos;ve read or are about to read.</p>
+      <ol className="mt-3 space-y-2">
+        {picks.map(({ issue, why }, n) => (
+          <li key={issue.number} className="flex items-start gap-3">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-sun text-sm font-bold">{n + 1}</span>
+            <span className="min-w-0">
+              <a href={issue.url} target="_blank" rel="noreferrer" className="font-semibold leading-snug underline-offset-4 hover:underline">
+                <span className="code text-muted">#{issue.number}</span> {issue.title}
+              </a>
+              <span className="block text-sm text-muted">{why}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function EffortTag({ e }: { e: Effort }) {
   return <span className={`tag ${e === "easy" ? "bg-mint" : "bg-cream"}`}>{e === "easy" ? "Easy" : "Medium"}</span>;
 }
@@ -123,7 +147,7 @@ function SpotCard({ s }: { s: HelpSpot }) {
 }
 
 function Issues() {
-  const { repo } = useGuide();
+  const { repo, read } = useGuide();
   const { enabled: live, data, error } = useLive(repo);
   const state: { status: "loading" } | { status: "ok"; issues: Issue[] } | { status: "error"; message: string } = !data
     ? error
@@ -163,6 +187,7 @@ function Issues() {
         </div>
       ) : (
         <div className="space-y-3">
+          <Picks picks={pickIssues(state.issues, read, repo.readingPath.map((s) => s.path))} />
           {state.issues.map((i) => (
             <div key={i.number} className="retro p-4">
               <div className="flex flex-wrap items-start gap-2">

@@ -189,6 +189,33 @@ export function mapIssues(repo: Repo, raw: RawIssue[]): Issue[] {
     });
 }
 
+/**
+ * Up to 3 starter issues for this reader: issues touching files they have read rank first,
+ * then files on the reading path, then "good first issue" labels; fewer comments break ties.
+ */
+export function pickIssues(issues: Issue[], read: Set<string>, readingPath: string[]): { issue: Issue; why: string }[] {
+  const onPath = new Set(readingPath);
+  return issues
+    .map((issue) => {
+      // README matches almost every issue, so it says nothing about fit.
+      const paths = [...new Set(issue.files.map((f) => f.path))].filter((p) => !/(^|\/)readme/i.test(p));
+      const seen = paths.filter((p) => read.has(p));
+      const path = paths.filter((p) => onPath.has(p) && !read.has(p));
+      const first = issue.labels.some((l) => /good.?first/i.test(l));
+      const score = seen.length * 3 + path.length + (first ? 0.5 : 0) - Math.min(issue.comments, 20) / 100;
+      const why = seen.length
+        ? `Touches ${seen[0].split("/").pop()}, which you've read`
+        : path.length
+          ? `Touches ${path[0].split("/").pop()}, on your reading path`
+          : "Labelled good first issue";
+      return { issue, why, score, ok: seen.length + path.length > 0 || first };
+    })
+    .filter((x) => x.ok)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(({ issue, why }) => ({ issue, why }));
+}
+
 /** GitHub's own issue search for help-wanted issues, for when the API can't be reached. */
 export function issuesSearchUrl(repo: { owner: string; name: string }) {
   return `https://github.com/${repo.owner}/${repo.name}/issues?q=${encodeURIComponent('is:issue is:open label:"good first issue","help wanted"')}`;

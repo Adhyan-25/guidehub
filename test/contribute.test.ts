@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isValidCitation } from "@/lib/cite";
-import { findHelpSpots, mapIssues, type RawIssue } from "@/lib/contribute";
+import { findHelpSpots, mapIssues, pickIssues, type Issue, type RawIssue } from "@/lib/contribute";
 import { SAMPLES } from "@/lib/samples";
 import { pantry } from "@/lib/samples/pantry";
 import type { Repo } from "@/lib/types";
@@ -63,5 +63,22 @@ describe("issues", () => {
     expect(out.map((i) => i.number)).toEqual([1, 4]);
     expect(out[0].files[0].path).toBe("src/jobs/expiryDigest.ts");
     for (const i of out) for (const c of i.files) expect(isValidCitation(pantry, c)).toBe(true);
+  });
+});
+
+describe("pickIssues", () => {
+  const issue = (number: number, paths: string[], labels: string[] = [], comments = 0): Issue => ({
+    number, title: `#${number}`, url: `https://github.com/a/b/issues/${number}`, labels, comments, updatedAt: "",
+    files: paths.map((path) => ({ path, start: 1, end: 2 })),
+  });
+  it("ranks read files first, then the reading path, then good-first labels, and keeps 3", () => {
+    const picks = pickIssues(
+      [issue(1, ["x/other.ts"]), issue(2, ["src/b.ts"]), issue(3, ["src/a.ts"]), issue(4, [], ["good first issue"]), issue(5, ["src/b.ts"], [], 9)],
+      new Set(["src/a.ts"]),
+      ["src/b.ts"],
+    );
+    expect(picks.map((p) => p.issue.number)).toEqual([3, 2, 5]);
+    expect(picks[0].why).toMatch(/a\.ts, which you've read/);
+    expect(pickIssues([issue(1, ["x/other.ts"])], new Set(), [])).toEqual([]);
   });
 });
