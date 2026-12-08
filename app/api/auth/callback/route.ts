@@ -1,4 +1,4 @@
-import { SESSION_COOKIE, STATE_COOKIE, appOrigin, authEnabled, cookie, createSession, exchangeCode, fetchUser, readCookie, safeEqual, safeNext } from "@/lib/auth";
+import { SESSION_COOKIE, claimVisitorGuides, STATE_COOKIE, appOrigin, authEnabled, cookie, createSession, exchangeCode, fetchUser, readCookie, safeEqual, safeNext } from "@/lib/auth";
 
 /** GitHub sends the user back here with ?code&state. Check the state, swap the code for a token, start a session. */
 export async function GET(req: Request) {
@@ -18,6 +18,7 @@ export async function GET(req: Request) {
     const token = await exchangeCode(req, code);
     const user = await fetchUser(token);
     const s = await createSession(user, token);
+    await claimVisitorGuides(req, user.login).catch(() => {});
     return back(safeNext(nextRaw ?? "/"), [cookie(req, SESSION_COOKIE, s.id, s.maxAge)]);
   } catch (e) {
     console.error("[auth]", e instanceof Error ? e.message : e);

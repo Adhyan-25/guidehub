@@ -24,6 +24,8 @@ interface StoredSession {
 
 export const SESSION_COOKIE = "gh_session";
 export const STATE_COOKIE = "gh_oauth_state";
+/** Random id for signed-out visitors, so their imported guides stay theirs. */
+export const VISITOR_COOKIE = "gh_vid";
 const SESSION_DAYS = 30;
 
 export function authEnabled(): boolean {
@@ -179,4 +181,30 @@ export async function addUserGuide(login: string, slug: string): Promise<void> {
 
 export async function userGuides(login: string): Promise<string[]> {
   return (await getStore().kvGet<string[]>("user-guides", login)) ?? [];
+}
+
+/**
+ * Whose guide list a request reads and writes: the GitHub login when signed in, else "anon:<visitor id>"
+ * (GitHub logins never contain ":"). `setCookie` is set when a new visitor id was just made.
+ */
+export async function guideOwner(req: Request, create = false): Promise<{ key: string | null; setCookie?: string }> {
+  const s = await getSession(req);
+  if (s) return { key: s.user.login };
+  const vid = readCookie(req, VISITOR_COOKIE);
+  if (vid && /^[a-f0-9]{32}$/.test(vid)) return { key: `anon:${vid}` };
+  if (!create) return { key: null };
+  const id = randomBytes(16).toString("hex");
+  return { key: `anon:${id}`, setCookie: cookie(req, VISITOR_COOKIE, id, 60 * 60 * 24 * 365) };
+}
+
+/** On sign-in, move the guides this browser built while signed out into the account. */
+export async function claimVisitorGuides(req: Request, login: string): Promise<void> {
+  const vid = readCookie(req, VISITOR_COOKIE);
+  if (!vid || !/^[a-f0-9]{32}$/.test(vid)) return;
+  const store = getStore();
+  const mine = await userGuides(`anon:${vid}`);
+  if (!mine.length) return;
+  const list = await userGuides(login);
+  await store.kvSet("user-guides", login, [...mine, ...list.filter((x) => !mine.includes(x))].slice(0, 200));
+  await store.kvSet("user-guides", `anon:${vid}`, null);
 }

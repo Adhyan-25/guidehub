@@ -1,7 +1,7 @@
 // Imports keep running after the response (see startImport); give them time to finish.
 export const maxDuration = 300;
 
-import { addUserGuide, getSession } from "@/lib/auth";
+import { addUserGuide, getSession, guideOwner } from "@/lib/auth";
 import { withGitHubToken } from "@/lib/import/github";
 import { startImport } from "@/lib/import/run";
 import { limited, tooMany } from "@/lib/ratelimit";
@@ -15,10 +15,14 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ error: "Send JSON: { url }" }, { status: 400 });
   }
-  // Signed in: the import uses the user's GitHub token and lands in their "My guides".
+  // The guide lands in this person's own list (GitHub account, or this browser when signed out).
+  // Signed in, the import also uses their GitHub token.
   const session = await getSession(req);
+  const owner = await guideOwner(req, true);
   const { job, error, status } = await withGitHubToken(session?.token, () =>
-    startImport(url, { onDone: session ? (slug) => addUserGuide(session.user.login, slug) : undefined }),
+    startImport(url, { onDone: owner.key ? (slug) => addUserGuide(owner.key!, slug) : undefined }),
   );
-  return Response.json(job ? { job } : { error }, { status });
+  const res = Response.json(job ? { job } : { error }, { status });
+  if (owner.setCookie) res.headers.append("Set-Cookie", owner.setCookie);
+  return res;
 }

@@ -5,7 +5,6 @@ import { parseGitHubUrl } from "@/lib/github";
 import { SAMPLES, findSample } from "@/lib/samples";
 import type { Repo } from "@/lib/types";
 import { STATIC_PREVIEW, useGuide, type RepoSummary } from "../state";
-import { useAuth } from "../account";
 import { pollJob } from "../live";
 import { Reveal } from "../reveal";
 import { Chip, CodeArt, Icon, SectionTitle, fmtDate } from "../ui";
@@ -38,15 +37,6 @@ export function HomeView() {
   const [filter, setFilter] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const { entries, reload } = useDirectory();
-  const { user } = useAuth();
-  const [mine, setMine] = useState<RepoSummary[]>([]);
-  useEffect(() => {
-    if (!user) return setMine([]);
-    fetch("/api/me/guides", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((b: { repos?: RepoSummary[] }) => setMine(b.repos ?? []))
-      .catch(() => {});
-  }, [user, imported]);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(
@@ -293,22 +283,9 @@ export function HomeView() {
           </div>
         </Reveal>
 
-        {user && mine.length > 0 && (
-          <>
-            <SectionTitle>My guides</SectionTitle>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {mine.map((r, i) => (
-                <Reveal key={r.slug} delay={(i % 3) * 90}>
-                  <ImportedCard r={r} onOpen={() => void selectRepo(r.slug)} />
-                </Reveal>
-              ))}
-            </div>
-          </>
-        )}
-
         {imported.length > 0 && (
           <>
-            <SectionTitle>{STATIC_PREVIEW ? "Imported guides (snapshots)" : "Imported guides"}</SectionTitle>
+            <SectionTitle>{STATIC_PREVIEW ? "Imported guides (snapshots)" : "Your guides"}</SectionTitle>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {imported
                 .filter((r) => !filter || r.stack.includes(filter))
