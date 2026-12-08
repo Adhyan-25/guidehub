@@ -81,6 +81,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const [view, setView] = useState<View>("home");
   const [readMap, setReadMap] = useState<Record<string, string[]>>({});
   const [readDays, setReadDays] = useState<string[]>([]);
+  const [ready, setReady] = useState(false);
   const [selected, setSelected] = useState<{ path: string; range?: Citation }>({ path: SAMPLES[0].readingPath[0].path });
   const [pendingQuestion, setPending] = useState<string | null>(null);
   const [imported, setImported] = useState<RepoSummary[]>([]);
@@ -128,6 +129,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       const repo = r ?? SAMPLES[0];
       setSlug(repo.slug);
       setSelected({ path: repo.readingPath[0]?.path ?? repo.files[0].path });
+      setReady(true);
     });
     const onHash = () => setView(viewFromHash());
     window.addEventListener("hashchange", onHash);
@@ -138,11 +140,12 @@ export function GuideProvider({ children }: { children: ReactNode }) {
 
   // Keep the address bar shareable: it always names the open guide.
   useEffect(() => {
+    if (!ready) return; // don't overwrite a shared ?g= before it has loaded
     const u = new URL(window.location.href);
     if (u.searchParams.get("g") === repo.slug) return;
     u.searchParams.set("g", repo.slug);
     window.history.replaceState(window.history.state, "", u);
-  }, [repo.slug]);
+  }, [repo.slug, ready]);
 
   const go = useCallback((v: View) => {
     setView(v);

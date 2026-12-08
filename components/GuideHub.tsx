@@ -81,6 +81,8 @@ function Shell() {
             <button onClick={() => go("home")} className="text-[1.65rem] leading-none" style={{ fontFamily: "var(--font-logo)" }}>
               GuideHub<span className="text-sun">.</span>
             </button>
+            <div className="flex items-center gap-2">
+            <ThemeToggle />
             <button
               onClick={() => setMenu((m) => !m)}
               aria-expanded={menu}
@@ -90,6 +92,7 @@ function Shell() {
             >
               <Icon name="menu" size={20} />
             </button>
+            </div>
           </div>
           <div id="site-menu" className={`${menu ? "flex" : "hidden"} flex-col lg:flex lg:flex-1`}>
           <div className="px-4 pt-3 lg:px-5">
@@ -181,13 +184,34 @@ function BackToTop() {
   );
 }
 
+/** Light / dark switch; the choice is remembered in this browser. */
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  const flip = () => {
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("guidehub:theme", next ? "dark" : "light");
+    } catch {
+      /* not saved; still switches */
+    }
+    setDark(next);
+  };
+  return (
+    <button onClick={flip} aria-pressed={dark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"} className="retro-sm lift grid h-11 w-11 place-items-center text-lg">
+      <span aria-hidden>{dark ? "☀" : "☾"}</span>
+    </button>
+  );
+}
+
 function NavItem({ active, icon, label, onClick }: { active: boolean; icon: string; label: string; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={`flex min-h-[44px] shrink-0 items-center gap-3 rounded-full border-[2.5px] px-4 font-display text-[1.05rem] transition-colors ${
-        active ? "border-ink bg-[#ece7dc] shadow-[3px_3px_0_var(--color-ink)]" : "border-transparent hover:bg-cream"
+        active ? "border-ink bg-nav shadow-[3px_3px_0_var(--color-ink)]" : "border-transparent hover:bg-cream"
       }`}
     >
       <Icon name={icon} size={19} />

@@ -55,7 +55,7 @@ export function RightPanel() {
             <CodeArt seed={next.path} color={repo.color} height={128} />
             <span className="tag absolute left-3 top-3 z-10 bg-rose">Next up</span>
           </div>
-          <div className="bg-[#ece7dc] p-4">
+          <div className="bg-nav p-4">
             <button className="code block w-full truncate text-left text-[14px] font-semibold hover:underline" onClick={() => openFile(next.path)}>
               {next.path}
             </button>

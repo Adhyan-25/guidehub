@@ -16,10 +16,31 @@
   --color-mint: #9fd6c6;
   --color-lilac: #c3b3f2;
   --color-muted: #6b6676;
+  --color-nav: #ece7dc;
   --font-display: "Zilla Slab", "Rockwell", "Georgia", serif;
   --font-logo: "Alfa Slab One", "Rockwell", serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* Dark mode: same retro shapes, night palette. Toggled with html.dark (see layout + ThemeToggle). */
+html.dark {
+  color-scheme: dark;
+  --color-ink: #f1e9d8;
+  --color-paper: #1d1b26;
+  --color-cream: #2b2836;
+  --color-card: #26232f;
+  --color-sun-soft: #5b4a1c;
+  --color-rose: #6e3a4c;
+  --color-sky: #3b4a86;
+  --color-mint: #2c5f55;
+  --color-lilac: #4c3f7a;
+  --color-muted: #aaa3b6;
+  --color-nav: #34303f;
+}
+/* Ink-coloured text would be light on yellow, so yellow things keep dark text. */
+html.dark :is(.bg-sun, .btn-sun, .\!bg-sun) {
+  color: #23212e;
 }
 
 html,
@@ -27,6 +48,10 @@ body {
   background: #ecebe7;
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+html.dark,
+html.dark body {
+  background: #121118;
 }
 
 .font-display {
