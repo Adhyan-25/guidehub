@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SAMPLES } from "@/lib/samples";
 import { searchRepo } from "@/lib/search";
 import { GuideProvider, useGuide, type View } from "./state";
 import { Icon } from "./ui";
@@ -49,7 +50,9 @@ function Scribbles() {
 }
 
 function Shell() {
-  const { view, go, repo } = useGuide();
+  const { view, go, repo, imported, selectRepo } = useGuide();
+  // Imported guides first, then the built-in samples; the open guide is always listed.
+  const guides = [...imported, ...SAMPLES, repo].filter((g, i, all) => all.findIndex((x) => x.slug === g.slug) === i);
   const isHome = view === "home";
   const isWide = isHome || view === "explore" || view === "profile";
 
@@ -75,10 +78,21 @@ function Shell() {
             <NavItem active={isHome} icon="home" label="Guides" onClick={() => go("home")} />
             <NavItem active={view === "explore"} icon="search" label="Explore GitHub" onClick={() => go("explore")} />
             <NavItem active={view === "profile"} icon="heart" label="My profile" onClick={() => go("profile")} />
-            <div className="hidden px-3 pt-5 lg:block">
-              <p className="text-[11px] text-muted">{repo.owner}</p>
-              <p className="code truncate text-[13px] font-semibold">{repo.name}</p>
-            </div>
+            <label className="hidden px-1 pt-5 lg:block">
+              <span className="px-2 text-[11px] text-muted">Current guide</span>
+              <select
+                value={repo.slug}
+                onChange={(e) => void selectRepo(e.target.value, NAV.some((n) => n.view === view) ? view : "overview")}
+                className="retro-sm mt-1 h-10 w-full truncate text-[13px]"
+                aria-label="Switch guide"
+              >
+                {guides.map((g) => (
+                  <option key={g.slug} value={g.slug} title={`${g.owner}/${g.name}`}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            </label>
             {NAV.map((n) => (
               <NavItem key={n.view} active={view === n.view} icon={n.icon} label={n.label} onClick={() => go(n.view)} />
             ))}
