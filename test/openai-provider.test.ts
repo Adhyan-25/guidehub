@@ -30,6 +30,19 @@ describe("OpenAI-compatible provider", () => {
     await expect(p.answer(input)).rejects.toThrow(/key was rejected/);
   });
 
+  it("tries the fallback model once when the main model is busy", async () => {
+    const answer = { answer: "x", citations: [], confidence: "none", missing_evidence: [] };
+    const f = vi.fn(async (_u: string, init: RequestInit) =>
+      JSON.parse(init.body as string).model === "main"
+        ? new Response("{}", { status: 503 })
+        : new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answer) } }] })),
+    );
+    vi.stubGlobal("fetch", f);
+    const fb = new OpenAICompatProvider("main", "https://example.test/v1", "k", "lite");
+    await expect(fb.answer(input)).resolves.toEqual(answer);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
   it("uses Gemini's endpoint when GEMINI_API_KEY is set", () => {
     vi.stubEnv("GEMINI_API_KEY", "g");
     const g = OpenAICompatProvider.fromEnv();
