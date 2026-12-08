@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { resolveCite } from "@/lib/cite";
-import { guideToMarkdown } from "@/lib/export";
+import { guideToMarkdown, guideToPrintHtml } from "@/lib/export";
 import { LiveBar } from "../live";
 import { STATIC_PREVIEW, useGuide } from "../state";
 import { Chip, CiteLink, CodeArt, Icon, LinkButton, SectionTitle, chipColor, fmtDate, githubUrl, shortSha } from "../ui";
@@ -63,13 +63,26 @@ function ExportLinks() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  // Prints a dedicated print layout (not the app page) from a hidden frame; "Save as PDF" in the dialog.
+  const printPdf = () => {
+    const frame = Object.assign(document.createElement("iframe"), { title: "Print guide", srcdoc: guideToPrintHtml(repo) });
+    frame.style.cssText = "position:fixed;width:0;height:0;border:0;visibility:hidden";
+    frame.onload = async () => {
+      const win = frame.contentWindow!;
+      await win.document.fonts.ready;
+      win.addEventListener("afterprint", () => frame.remove());
+      win.focus();
+      win.print();
+    };
+    document.body.appendChild(frame);
+  };
   return (
     <>
       <button onClick={download} className="font-semibold text-ink underline underline-offset-4">
         Markdown
       </button>{" "}
       ·{" "}
-      <button onClick={() => window.print()} className="font-semibold text-ink underline underline-offset-4">
+      <button onClick={printPdf} className="font-semibold text-ink underline underline-offset-4">
         PDF
       </button>
     </>

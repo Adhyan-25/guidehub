@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guideToMarkdown } from "@/lib/export";
+import { guideToMarkdown, guideToPrintHtml } from "@/lib/export";
 import { SAMPLES } from "@/lib/samples";
 
 describe("guideToMarkdown", () => {
@@ -10,5 +10,13 @@ describe("guideToMarkdown", () => {
     expect(md).toContain("## Reading path");
     expect(md).toContain(`https://github.com/${repo.owner}/${repo.name}/blob/${repo.commitSha}/${repo.readingPath[0].path.split("/")[0]}`);
     if (repo.setup.length) expect(md).toContain(repo.setup[0].command);
+  });
+
+  it("builds a print page with contents and escaped text", () => {
+    const repo = { ...SAMPLES[0], description: "<b>x</b> & y" };
+    const html = guideToPrintHtml(repo);
+    expect(html).toContain("&#60;b&#62;x&#60;/b&#62; &#38; y");
+    expect(html).toContain('<nav class="toc">');
+    expect(html).toContain('<section id="path">');
   });
 });

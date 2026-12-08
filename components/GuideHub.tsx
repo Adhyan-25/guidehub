@@ -83,7 +83,6 @@ function Shell() {
               GuideHub<span className="text-sun">.</span>
             </button>
             <div className="flex items-center gap-2">
-            <ThemeToggle />
             <button
               onClick={() => setMenu((m) => !m)}
               aria-expanded={menu}
@@ -183,27 +182,6 @@ function BackToTop() {
       className={`retro-sm lift fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center !bg-sun transition-opacity duration-300 ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
       <Icon name="back" className="rotate-90" />
-    </button>
-  );
-}
-
-/** Light / dark switch; the choice is remembered in this browser. */
-function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
-  const flip = () => {
-    const next = !dark;
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("guidehub:theme", next ? "dark" : "light");
-    } catch {
-      /* not saved; still switches */
-    }
-    setDark(next);
-  };
-  return (
-    <button onClick={flip} aria-pressed={dark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"} className="retro-sm lift grid h-11 w-11 place-items-center text-lg">
-      <span aria-hidden>{dark ? "☀" : "☾"}</span>
     </button>
   );
 }
