@@ -55,6 +55,12 @@ function Shell() {
   // Imported guides first, then the built-in samples; the open guide is always listed.
   const guides = [...imported, ...SAMPLES, repo].filter((g, i, all) => all.findIndex((x) => x.slug === g.slug) === i);
   const isHome = view === "home";
+  // "None" in the switcher hides the guide's sections until a guide is opened again.
+  const [noGuide, setNoGuide] = useState(false);
+  const inGuide = NAV.some((n) => n.view === view);
+  useEffect(() => {
+    if (inGuide) setNoGuide(false);
+  }, [inGuide]);
   const isWide = isHome || view === "explore" || view === "profile";
 
   return (
@@ -83,13 +89,17 @@ function Shell() {
               <p className="mb-1 px-2 text-[11px] text-muted">Current guide</p>
               <RetroSelect
                 label="Switch guide"
-                value={repo.slug}
-                options={guides.map((g) => ({ value: g.slug, label: g.name, title: `${g.owner}/${g.name}` }))}
-                onChange={(s) => void selectRepo(s, NAV.some((n) => n.view === view) ? view : "overview")}
+                value={noGuide ? "" : repo.slug}
+                options={[{ value: "", label: "None" }, ...guides.map((g) => ({ value: g.slug, label: g.name, title: `${g.owner}/${g.name}` }))]}
+                onChange={(s) => {
+                  if (s) return void selectRepo(s, inGuide ? view : "overview");
+                  setNoGuide(true);
+                  go("home");
+                }}
                 className="h-10 text-[13px]"
               />
             </div>
-            {NAV.map((n) => (
+            {!noGuide && NAV.map((n) => (
               <NavItem key={n.view} active={view === n.view} icon={n.icon} label={n.label} onClick={() => go(n.view)} />
             ))}
           </nav>
