@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
-import { ANSWER_SYSTEM, AnswerOut, GUIDE_SYSTEM, GuideText, ModelError, renderExcerpts, type Excerpt, type ModelProvider } from "./index";
+import { ANSWER_SYSTEM, AnswerOut, GUIDE_SYSTEM, GuideText, ModelError, answerPrompt, guidePrompt, type Excerpt, type ModelProvider } from "./index";
 
 type Effort = "low" | "medium" | "high";
 
@@ -43,25 +43,10 @@ export class AnthropicProvider implements ModelProvider {
   }
 
   writeGuide(input: { repo: string; heuristics: string; excerpts: Excerpt[]; signal?: AbortSignal }) {
-    const user = `Repository: ${input.repo}
-
-Facts GuideHub already extracted from manifests and imports (reliable):
-${input.heuristics}
-
-Excerpts:
-${renderExcerpts(input.excerpts)}
-
-Write the guide fields. For "modules", write one entry per module id listed in the facts. For "readingPath", keep the same files in the same order and rewrite only "teaches".`;
-    return this.call(GUIDE_SYSTEM, user, GuideText, input.signal);
+    return this.call(GUIDE_SYSTEM, guidePrompt(input), GuideText, input.signal);
   }
 
   answer(input: { repo: string; question: string; excerpts: Excerpt[] }) {
-    const user = `Repository: ${input.repo}
-
-Excerpts:
-${renderExcerpts(input.excerpts)}
-
-Question: ${input.question}`;
-    return this.call(ANSWER_SYSTEM, user, AnswerOut);
+    return this.call(ANSWER_SYSTEM, answerPrompt(input), AnswerOut);
   }
 }

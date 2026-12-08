@@ -1,7 +1,10 @@
 // Model provider adapter (Milestone 3). One interface, swappable providers.
 //
-//   GUIDEHUB_MODEL_PROVIDER = "anthropic" | "none"   (default: anthropic when credentials exist, else none)
-//   GUIDEHUB_MODEL          = model id               (default: claude-opus-5-5)
+//   GUIDEHUB_MODEL_PROVIDER = "anthropic" | "openai" | "none"
+//                             (default: anthropic when its credentials exist, else openai when GEMINI_API_KEY
+//                              or OPENAI_API_KEY exists, else none)
+//   GUIDEHUB_MODEL          = model id               (default: claude-opus-5-5; gemini-3.8-flash with GEMINI_API_KEY)
+//   "openai" = any OpenAI-compatible chat API: GEMINI_API_KEY (Google's free tier), or OPENAI_API_KEY + OPENAI_BASE_URL (Groq, OpenRouter…)
 //   GUIDEHUB_MODEL_EFFORT   = low | medium | high     (default: medium)
 //
 // With provider "none", GuideHub keeps the heuristic guide and retrieval-only answers.
@@ -83,15 +86,41 @@ export async function getProvider(): Promise<ModelProvider | null> {
   if (cached !== undefined) return cached;
   const choice = (process.env.GUIDEHUB_MODEL_PROVIDER ?? "").toLowerCase();
   const hasAnthropic = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.ANTHROPIC_PROFILE);
-  if (choice === "none" || (!choice && !hasAnthropic)) {
+  const hasOpenAI = !!(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
+  const pick = choice || (hasAnthropic ? "anthropic" : hasOpenAI ? "openai" : "none");
+  if (pick === "none") {
     cached = null;
-  } else if (choice === "anthropic" || choice === "" ) {
+  } else if (pick === "anthropic") {
     const { AnthropicProvider } = await import("./anthropic");
     cached = new AnthropicProvider(process.env.GUIDEHUB_MODEL ?? "claude-opus-5-5");
+  } else if (pick === "openai") {
+    const { OpenAICompatProvider } = await import("./openai");
+    cached = OpenAICompatProvider.fromEnv();
   } else {
-    throw new ModelError(`Unknown GUIDEHUB_MODEL_PROVIDER "${choice}". Use "anthropic" or "none".`);
+    throw new ModelError(`Unknown GUIDEHUB_MODEL_PROVIDER "${choice}". Use "anthropic", "openai" or "none".`);
   }
   return cached;
+}
+
+export function guidePrompt(input: { repo: string; heuristics: string; excerpts: Excerpt[] }): string {
+  return `Repository: ${input.repo}
+
+Facts GuideHub already extracted from manifests and imports (reliable):
+${input.heuristics}
+
+Excerpts:
+${renderExcerpts(input.excerpts)}
+
+Write the guide fields. For "modules", write one entry per module id listed in the facts. For "readingPath", keep the same files in the same order and rewrite only "teaches".`;
+}
+
+export function answerPrompt(input: { repo: string; question: string; excerpts: Excerpt[] }): string {
+  return `Repository: ${input.repo}
+
+Excerpts:
+${renderExcerpts(input.excerpts)}
+
+Question: ${input.question}`;
 }
 
 /** For tests: install a fake provider. */
