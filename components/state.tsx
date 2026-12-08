@@ -114,7 +114,8 @@ export function GuideProvider({ children }: { children: ReactNode }) {
 
   // Hydrate from the hash and storage after mount (the server renders "home").
   useEffect(() => {
-    const s = store("guidehub:repo", SAMPLES[0].slug);
+    // A shared link (?g=owner--name) opens that guide; otherwise reopen the last one.
+    const s = new URLSearchParams(window.location.search).get("g") || store("guidehub:repo", SAMPLES[0].slug);
     setReadMap(store("guidehub:read", {}));
     setView(viewFromHash());
     void refreshImported();
@@ -129,6 +130,14 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   }, [refreshImported, loadRepo]);
 
   const repo = loaded[slug] ?? SAMPLES.find((r) => r.slug === slug) ?? SAMPLES[0];
+
+  // Keep the address bar shareable: it always names the open guide.
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("g") === repo.slug) return;
+    u.searchParams.set("g", repo.slug);
+    window.history.replaceState(window.history.state, "", u);
+  }, [repo.slug]);
 
   const go = useCallback((v: View) => {
     setView(v);

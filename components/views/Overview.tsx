@@ -18,11 +18,34 @@ export function RepoHeader({ title }: { title: string }) {
           </a>
         ) : (
           "sample repository"
-        )}
+        )}{" "}
+        · <ShareLink />
       </p>
       <h1 className="font-display mt-1 text-[clamp(1.8rem,3vw,2.4rem)] leading-[1.05]">{title}</h1>
       <LiveBar />
     </header>
+  );
+}
+
+/** Copies (or, on phones, shares) a link that opens this guide for anyone. */
+function ShareLink() {
+  const { repo } = useGuide();
+  const [done, setDone] = useState(false);
+  const share = async () => {
+    const url = `${window.location.origin}/?g=${encodeURIComponent(repo.slug)}#overview`;
+    try {
+      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) await navigator.share({ title: `${repo.owner}/${repo.name} on GuideHub`, url });
+      else await navigator.clipboard.writeText(url);
+      setDone(true);
+      setTimeout(() => setDone(false), 1600);
+    } catch {
+      /* share sheet closed */
+    }
+  };
+  return (
+    <button onClick={() => void share()} className="font-semibold text-ink underline underline-offset-4" aria-live="polite">
+      {done ? "Link copied ✓" : "Share guide"}
+    </button>
   );
 }
 
