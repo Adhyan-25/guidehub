@@ -339,3 +339,45 @@ textarea:focus-visible,
 .grid > * {
   min-width: 0;
 }
+
+/* Print / Save as PDF: just the guide, light colours, no chrome. */
+@media print {
+  html.dark {
+    color-scheme: light;
+    --color-ink: #23212e;
+    --color-paper: #fcf4e4;
+    --color-cream: #f8ecd4;
+    --color-card: #fffaf0;
+    --color-sun-soft: #fde7a6;
+    --color-rose: #f6b8c8;
+    --color-sky: #8fa6f5;
+    --color-mint: #9fd6c6;
+    --color-lilac: #c3b3f2;
+    --color-muted: #6b6676;
+    --color-nav: #ece7dc;
+  }
+  html,
+  body,
+  html.dark,
+  html.dark body {
+    background: #fff;
+  }
+  aside,
+  .scroll-progress,
+  main > .sticky {
+    display: none !important;
+  }
+  #main {
+    padding: 0;
+  }
+  #main,
+  #main * {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  #main .retro,
+  #main .retro-sm {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

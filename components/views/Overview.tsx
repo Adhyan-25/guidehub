@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { resolveCite } from "@/lib/cite";
+import { guideToMarkdown } from "@/lib/export";
 import { LiveBar } from "../live";
 import { STATIC_PREVIEW, useGuide } from "../state";
 import { Chip, CiteLink, CodeArt, Icon, LinkButton, SectionTitle, chipColor, fmtDate, githubUrl, shortSha } from "../ui";
@@ -19,7 +20,11 @@ export function RepoHeader({ title }: { title: string }) {
         ) : (
           "sample repository"
         )}{" "}
-        · <ShareLink />
+        <span className="print:hidden">· <ShareLink /></span>
+        <span className="print:hidden">
+          {" "}
+          · <ExportLinks />
+        </span>
       </p>
       <h1 className="font-display mt-1 text-[clamp(1.8rem,3vw,2.4rem)] leading-[1.05]">{title}</h1>
       <LiveBar />
@@ -46,6 +51,28 @@ function ShareLink() {
     <button onClick={() => void share()} className="font-semibold text-ink underline underline-offset-4" aria-live="polite">
       {done ? "Link copied ✓" : "Share guide"}
     </button>
+  );
+}
+
+/** Download the guide as Markdown, or print it (the browser's print dialog saves PDFs). */
+function ExportLinks() {
+  const { repo } = useGuide();
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([guideToMarkdown(repo)], { type: "text/markdown" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `${repo.owner}-${repo.name}-guide.md` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return (
+    <>
+      <button onClick={download} className="font-semibold text-ink underline underline-offset-4">
+        Markdown
+      </button>{" "}
+      ·{" "}
+      <button onClick={() => window.print()} className="font-semibold text-ink underline underline-offset-4">
+        PDF
+      </button>
+    </>
   );
 }
 
