@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { dayKey } from "@/lib/profile";
 import { SAMPLES } from "@/lib/samples";
 import type { Citation, Repo } from "@/lib/types";
 
@@ -39,6 +40,8 @@ interface GuideState {
   read: Set<string>;
   readFor: (slug: string) => Set<string>;
   toggleRead: (path: string) => void;
+  /** Days (YYYY-MM-DD) on which a file was marked read, for the reading streak. */
+  readDays: string[];
   pendingQuestion: string | null;
   askQuestion: (q: string | null) => void;
 }
@@ -77,6 +80,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const [slug, setSlug] = useState(SAMPLES[0].slug);
   const [view, setView] = useState<View>("home");
   const [readMap, setReadMap] = useState<Record<string, string[]>>({});
+  const [readDays, setReadDays] = useState<string[]>([]);
   const [selected, setSelected] = useState<{ path: string; range?: Citation }>({ path: SAMPLES[0].readingPath[0].path });
   const [pendingQuestion, setPending] = useState<string | null>(null);
   const [imported, setImported] = useState<RepoSummary[]>([]);
@@ -117,6 +121,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     // A shared link (?g=owner--name) opens that guide; otherwise reopen the last one.
     const s = new URLSearchParams(window.location.search).get("g") || store("guidehub:repo", SAMPLES[0].slug);
     setReadMap(store("guidehub:read", {}));
+    setReadDays(store("guidehub:readDays", []));
     setView(viewFromHash());
     void refreshImported();
     void loadRepo(s).then((r) => {
@@ -170,7 +175,16 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       setReadMap((m) => {
         const cur = new Set(m[slug] ?? []);
         if (cur.has(path)) cur.delete(path);
-        else cur.add(path);
+        else {
+          cur.add(path);
+          setReadDays((d) => {
+            const today = dayKey();
+            if (d.includes(today)) return d;
+            const next = [today, ...d].slice(0, 400);
+            save("guidehub:readDays", next);
+            return next;
+          });
+        }
         const next = { ...m, [slug]: [...cur] };
         save("guidehub:read", next);
         return next;
@@ -193,13 +207,14 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       read: new Set(readMap[repo.slug] ?? []),
       readFor: (s) => new Set(readMap[s] ?? []),
       toggleRead,
+      readDays,
       pendingQuestion,
       askQuestion: (q) => {
         setPending(q);
         if (q) go("ask");
       },
     }),
-    [repo, imported, refreshImported, loading, view, go, selectRepo, openFile, selected, readMap, toggleRead, pendingQuestion],
+    [repo, imported, refreshImported, loading, view, go, selectRepo, openFile, selected, readMap, toggleRead, readDays, pendingQuestion],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

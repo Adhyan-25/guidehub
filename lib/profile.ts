@@ -82,3 +82,21 @@ export function topLanguages(repos: { language?: string | null; fork?: boolean }
   for (const r of repos) if (r.language && !r.fork) count.set(r.language, (count.get(r.language) ?? 0) + 1);
   return [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([l]) => l);
 }
+
+/** Local calendar day, YYYY-MM-DD. */
+export function dayKey(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Days in a row with reading, counting back from today (or yesterday, so the streak survives until tonight). */
+export function readingStreak(days: string[], today = new Date()): number {
+  const set = new Set(days);
+  const d = new Date(today);
+  if (!set.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (set.has(dayKey(d))) {
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}

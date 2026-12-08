@@ -73,3 +73,14 @@ describe("import graph", () => {
     expect(edges.every((e) => e.from !== e.to)).toBe(true);
   });
 });
+
+describe("reading streak", () => {
+  it("counts consecutive days ending today or yesterday", async () => {
+    const { readingStreak } = await import("@/lib/profile");
+    const today = new Date(2026, 11, 8);
+    expect(readingStreak(["2026-12-08", "2026-12-07", "2026-12-06", "2026-12-04"], today)).toBe(3);
+    expect(readingStreak(["2026-12-07", "2026-12-06"], today)).toBe(2);
+    expect(readingStreak(["2026-12-05"], today)).toBe(0);
+    expect(readingStreak(["2026-12-01", "2026-11-30"], new Date(2026, 11, 1))).toBe(2);
+  });
+});

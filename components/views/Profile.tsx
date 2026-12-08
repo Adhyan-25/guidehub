@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { LANGUAGES, type ExploreIssue } from "@/lib/explore";
-import { AVATAR_COUNT, ISSUE_STATUSES, STATUS_LABEL, issueKey, type IssueStatus } from "@/lib/profile";
+import { AVATAR_COUNT, ISSUE_STATUSES, STATUS_LABEL, issueKey, readingStreak, type IssueStatus } from "@/lib/profile";
+import { SAMPLES } from "@/lib/samples";
 import { SaveIssueButton, useAuth, useProfile } from "../account";
 import { ago } from "../live";
 import { Reveal } from "../reveal";
@@ -12,6 +13,54 @@ import { search } from "./Explore";
 import { RetroSelect } from "../RetroSelect";
 
 const STATUS_COLOR: Record<IssueStatus, string> = { saved: "bg-cream", working: "bg-sky", pr: "bg-lilac", done: "bg-mint" };
+
+/** Reading streak and how far along each guide's reading path you are (kept in this browser). */
+function ReadingProgress() {
+  const { imported, readFor, readDays, selectRepo } = useGuide();
+  const streak = readingStreak(readDays);
+  const guides = [
+    ...imported.map((r) => ({ slug: r.slug, name: r.name, paths: r.readingPaths })),
+    ...SAMPLES.map((r) => ({ slug: r.slug, name: r.name, paths: r.readingPath.map((x) => x.path) })),
+  ]
+    .filter((g, i, all) => all.findIndex((x) => x.slug === g.slug) === i)
+    .map((g) => ({ ...g, done: g.paths.filter((p) => readFor(g.slug).has(p)).length, read: readFor(g.slug).size }))
+    .filter((g) => g.read > 0);
+  const files = guides.reduce((a, g) => a + g.read, 0);
+  return (
+    <section>
+      <h2 className="font-display text-2xl">Reading progress</h2>
+      <p className="mt-1 text-sm text-muted">Tick files off with &ldquo;Mark read&rdquo; in any guide. Read something every day to keep your streak going.</p>
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        {[
+          [streak ? `🔥 ${streak}` : "0", "day streak"],
+          [files, files === 1 ? "file read" : "files read"],
+          [guides.length, guides.length === 1 ? "guide started" : "guides started"],
+        ].map(([n, label]) => (
+          <div key={String(label)} className="rounded-2xl border-[2.5px] border-ink bg-sun-soft p-3 shadow-[3px_3px_0_var(--color-ink)]">
+            <p className="font-display text-3xl">{n}</p>
+            <p className="text-sm">{label}</p>
+          </div>
+        ))}
+      </div>
+      {guides.length > 0 && (
+        <div className="mt-4 space-y-2">
+          {guides.map((g) => (
+            <div key={g.slug} className="retro-sm flex items-center gap-3 !rounded-2xl px-4 py-2.5">
+              <span className="w-28 shrink-0 truncate font-semibold sm:w-40">{g.name}</span>
+              <Progress value={g.paths.length ? g.done / g.paths.length : 0} color="var(--color-sun)" />
+              <span className="shrink-0 text-sm">
+                {g.done}/{g.paths.length}
+              </span>
+              <button onClick={() => void selectRepo(g.slug, "reading")} className="shrink-0 text-sm font-semibold underline underline-offset-4">
+                {g.done === g.paths.length ? "Review" : "Continue"}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export function ProfileView() {
   const { user, enabled, signInUrl } = useAuth();
@@ -101,6 +150,8 @@ export function ProfileView() {
           </div>
         )}
       </header>
+
+      <ReadingProgress />
 
       <section>
         <h2 className="font-display text-2xl">Languages you want to work in</h2>
