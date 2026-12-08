@@ -38,6 +38,14 @@ describe("profile", () => {
     expect(p.languages).toEqual(["Go", "TypeScript"]);
     expect(p.saved.map((s) => [s.number, s.status])).toEqual([[3, "pr"], [5, "saved"]]);
   });
+
+  it("keeps a valid name and avatar, drops bad ones", () => {
+    expect(cleanProfile({ name: "  Ansy  ", avatar: 3 })).toMatchObject({ name: "Ansy", avatar: 3 });
+    const bad = cleanProfile({ name: "   ", avatar: 99 });
+    expect(bad.name).toBeUndefined();
+    expect(bad.avatar).toBeUndefined();
+    expect(cleanProfile({ avatar: 1.5 }).avatar).toBeUndefined();
+  });
   it("suggests languages from a user's own repos, skipping forks", () => {
     const repos = [{ language: "Go" }, { language: "Go" }, { language: "Rust", fork: true }, { language: "TypeScript" }, { language: null }];
     expect(topLanguages(repos)).toEqual(["Go", "TypeScript"]);

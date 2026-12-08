@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { EMPTY_PROFILE, cleanProfile, issueKey, type IssueStatus, type Profile, type SavedIssue } from "@/lib/profile";
 import { STATIC_PREVIEW } from "./state";
-import { Icon } from "./ui";
+import { Icon, UserAvatar } from "./ui";
 
 export interface User {
   id: number;
@@ -91,7 +91,7 @@ async function loadProfile() {
       if (b.profile) {
         // First sign-in: carry over what was saved in this browser.
         const local = readLocal();
-        const merged = b.suggested ? { languages: local.languages.length ? local.languages : b.profile.languages, saved: local.saved } : b.profile;
+        const merged = b.suggested ? { ...local, languages: local.languages.length ? local.languages : b.profile.languages } : b.profile;
         profileStore.profile = cleanProfile(merged);
         profileStore.synced = true;
         profileStore.suggested = !!b.suggested;
@@ -148,6 +148,7 @@ export function useProfile() {
     setNote: (k: string, note: string) => update((x) => ({ ...x, saved: x.saved.map((s) => (issueKey(s) === k ? { ...s, note } : s)) })),
     remove: (k: string) => update((x) => ({ ...x, saved: x.saved.filter((s) => issueKey(s) !== k) })),
     setLanguages: (languages: string[]) => update((x) => ({ ...x, languages })),
+    setIdentity: (id: { name?: string; avatar?: number }) => update((x) => ({ ...x, ...id })),
   };
 }
 
@@ -170,13 +171,13 @@ export function SaveIssueButton({ issue }: { issue: Omit<SavedIssue, "status" | 
 /** Sidebar account block: Sign in with GitHub, or avatar + sign out. */
 export function AccountButton({ go }: { go: (v: "profile") => void }) {
   const { loaded, enabled, user, signInUrl, signOut } = useAuth();
+  const { profile } = useProfile();
   if (!loaded) return null;
   if (user)
     return (
       <div className="flex items-center gap-2 rounded-full border-[2.5px] border-ink bg-card py-1 pl-1 pr-2">
         <button onClick={() => go("profile")} className="flex min-w-0 flex-1 items-center gap-2 text-left" title="Your contributor profile">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={user.avatarUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full border-2 border-ink" />
+          <UserAvatar src={user.avatarUrl} size={32} className="!shadow-none" />
           <span className="truncate text-sm font-semibold">@{user.login}</span>
         </button>
         <button onClick={() => void signOut()} className="text-xs underline underline-offset-2">
@@ -184,10 +185,19 @@ export function AccountButton({ go }: { go: (v: "profile") => void }) {
         </button>
       </div>
     );
-  if (!enabled) return null;
+  const chip = (
+    <button onClick={() => go("profile")} className="flex w-full items-center gap-2 rounded-full border-[2.5px] border-ink bg-card py-1 pl-1 pr-3 text-left" title="Your contributor profile">
+      <UserAvatar index={profile.avatar} seed={profile.name ?? "guest"} size={32} className="!shadow-none" />
+      <span className="truncate text-sm font-semibold">{profile.name || "Set up your profile"}</span>
+    </button>
+  );
+  if (!enabled) return chip;
   return (
-    <a href={signInUrl(typeof window !== "undefined" ? window.location.pathname + window.location.hash : "/")} className="btn !min-h-[40px] w-full justify-center !text-sm">
-      <Icon name="git" size={16} /> Sign in with GitHub
-    </a>
+    <div className="space-y-2">
+      {chip}
+      <a href={signInUrl(typeof window !== "undefined" ? window.location.pathname + window.location.hash : "/")} className="btn !min-h-[40px] w-full justify-center !text-sm">
+        <Icon name="git" size={16} /> Sign in with GitHub
+      </a>
+    </div>
   );
 }

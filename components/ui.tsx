@@ -239,3 +239,44 @@ export function shortSha(sha: string) {
 export function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
+
+const AVATAR_BG = ["#f9c440", "#f6b8c8", "#8fa6f5", "#9fd6c6", "#c3b3f2", "#fde7a6"];
+
+/** Retro sticker avatar: a GitHub photo when there is one, else a drawn face (style `index`, or picked from `seed`). */
+export function UserAvatar({ src, index, seed = "", size = 64, className = "" }: { src?: string; index?: number; seed?: string; size?: number; className?: string }) {
+  const ring = `shrink-0 rounded-full border-ink shadow-[3px_3px_0_var(--color-ink)] ${size >= 48 ? "border-[3px]" : "border-2"} ${className}`;
+  if (src)
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt="" width={size} height={size} className={ring} style={{ width: size, height: size }} />;
+  let i = index;
+  if (i === undefined) {
+    let h = 0;
+    for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    i = h % 12;
+  }
+  const extra = i % 4; // 0 plain, 1 cap, 2 glasses, 3 flower
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} className={ring} style={{ background: AVATAR_BG[i % 6] }} aria-hidden>
+      <g stroke="#23212e" strokeWidth="3" strokeLinecap="round" fill="none">
+        {extra === 1 && <path d="M14 24 Q32 4 50 24 Z M46 22 L58 24" fill="#23212e" />}
+        {extra === 2 ? (
+          <>
+            <circle cx="24" cy="30" r="6" fill="#fffaf0" />
+            <circle cx="40" cy="30" r="6" fill="#fffaf0" />
+            <path d="M30 30 H34" />
+          </>
+        ) : null}
+        <circle cx="24" cy="30" r="2" fill="#23212e" />
+        <circle cx="40" cy="30" r="2" fill="#23212e" />
+        <path d={i % 3 === 0 ? "M24 42 Q32 49 40 42" : i % 3 === 1 ? "M25 43 H39" : "M24 41 Q32 51 40 41 Z"} fill={i % 3 === 2 ? "#23212e" : "none"} />
+        {extra === 3 && <circle cx="48" cy="16" r="5" fill="#f6b8c8" />}
+      </g>
+      {extra !== 2 && (
+        <g fill="#f6b8c8" opacity="0.8">
+          <circle cx="17" cy="38" r="3" />
+          <circle cx="47" cy="38" r="3" />
+        </g>
+      )}
+    </svg>
+  );
+}

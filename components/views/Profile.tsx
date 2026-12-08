@@ -2,19 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { LANGUAGES, type ExploreIssue } from "@/lib/explore";
-import { ISSUE_STATUSES, STATUS_LABEL, issueKey, type IssueStatus } from "@/lib/profile";
+import { AVATAR_COUNT, ISSUE_STATUSES, STATUS_LABEL, issueKey, type IssueStatus } from "@/lib/profile";
 import { SaveIssueButton, useAuth, useProfile } from "../account";
 import { ago } from "../live";
 import { Reveal } from "../reveal";
 import { STATIC_PREVIEW, useGuide } from "../state";
-import { Icon, Progress } from "../ui";
+import { Icon, Progress, UserAvatar } from "../ui";
 import { search } from "./Explore";
 
 const STATUS_COLOR: Record<IssueStatus, string> = { saved: "bg-cream", working: "bg-sky", pr: "bg-lilac", done: "bg-mint" };
 
 export function ProfileView() {
   const { user, enabled, signInUrl } = useAuth();
-  const { profile, setLanguages, setStatus, setNote, remove, synced } = useProfile();
+  const { profile, setLanguages, setStatus, setNote, remove, setIdentity, synced } = useProfile();
+  const [picking, setPicking] = useState(false);
+  const [filter, setFilter] = useState<IssueStatus | "all">("all");
   const { go } = useGuide();
   const counts = Object.fromEntries(ISSUE_STATUSES.map((s) => [s, profile.saved.filter((i) => i.status === s).length])) as Record<IssueStatus, number>;
   const total = profile.saved.length;
@@ -24,14 +26,20 @@ export function ProfileView() {
       <header className="retro relative overflow-hidden !bg-lilac/40 p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-4">
           {user ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.avatarUrl} alt="" width={64} height={64} className="h-16 w-16 rounded-full border-[3px] border-ink" />
+            <UserAvatar src={user.avatarUrl} size={88} />
           ) : (
-            <span className="grid h-16 w-16 place-items-center rounded-full border-[3px] border-ink bg-sun font-display text-2xl">?</span>
+            <button onClick={() => setPicking((v) => !v)} className="group relative" aria-expanded={picking} aria-label="Change avatar">
+              <UserAvatar index={profile.avatar} seed={profile.name ?? "guest"} size={88} className="transition-transform group-hover:-rotate-6" />
+              <span className="tag absolute -bottom-1 -right-2 bg-card">edit</span>
+            </button>
           )}
           <div className="min-w-0 flex-1">
             <p className="tag bg-card">Contributor profile</p>
-            <h1 className="font-display mt-2 text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.05]">{user ? user.name : "Your contributions"}</h1>
+            {user ? (
+              <h1 className="font-display mt-2 text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.05]">{user.name}</h1>
+            ) : (
+              <NameField value={profile.name ?? ""} onSave={(name) => setIdentity({ name })} />
+            )}
             <p className="mt-1 text-sm">
               {user ? (
                 <>
@@ -48,12 +56,39 @@ export function ProfileView() {
             </a>
           )}
         </div>
+        {!user && picking && (
+          <div className="mt-5">
+            <p className="text-sm font-semibold">Pick your avatar</p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              {Array.from({ length: AVATAR_COUNT }, (_, i) => (
+                <button
+                  key={i}
+                  aria-pressed={profile.avatar === i}
+                  aria-label={`Avatar ${i + 1}`}
+                  onClick={() => {
+                    setIdentity({ avatar: i });
+                    setPicking(false);
+                  }}
+                  className={`lift rounded-full ${profile.avatar === i ? "outline outline-[3px] outline-offset-4 outline-ink" : ""}`}
+                >
+                  <UserAvatar index={i} size={52} />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="mt-6 grid gap-3 sm:grid-cols-4">
           {ISSUE_STATUSES.map((s) => (
-            <div key={s} className={`retro-sm p-3 ${STATUS_COLOR[s]}`}>
+            <button
+              key={s}
+              aria-pressed={filter === s}
+              onClick={() => setFilter(filter === s ? "all" : s)}
+              title={filter === s ? "Show all issues" : `Show only "${STATUS_LABEL[s]}"`}
+              className={`lift rounded-2xl border-[2.5px] border-ink p-3 text-left shadow-[3px_3px_0_var(--color-ink)] ${STATUS_COLOR[s]} ${filter === s ? "outline outline-[3px] outline-offset-2 outline-ink" : ""}`}
+            >
               <p className="font-display text-3xl">{counts[s]}</p>
               <p className="text-sm">{STATUS_LABEL[s]}</p>
-            </div>
+            </button>
           ))}
         </div>
         {total > 0 && (
@@ -88,7 +123,14 @@ export function ProfileView() {
       </section>
 
       <section>
-        <h2 className="font-display text-2xl">Your issues</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-display text-2xl">Your issues</h2>
+          {filter !== "all" && (
+            <button className="tag bg-sun-soft" onClick={() => setFilter("all")}>
+              {STATUS_LABEL[filter]} only · show all ✕
+            </button>
+          )}
+        </div>
         {total === 0 ? (
           <div className="retro mt-3 flex flex-wrap items-center gap-3 p-5">
             <p className="flex-1">Nothing saved yet. Press ☆ Save on any issue in Explore, a guide&apos;s Contribute page, or below.</p>
@@ -98,7 +140,10 @@ export function ProfileView() {
           </div>
         ) : (
           <div className="mt-3 space-y-3">
-            {profile.saved.map((i) => {
+            {profile.saved.filter((i) => filter === "all" || i.status === filter).length === 0 && (
+              <p className="retro p-4">No issues marked &ldquo;{filter !== "all" && STATUS_LABEL[filter]}&rdquo; yet.</p>
+            )}
+            {profile.saved.filter((i) => filter === "all" || i.status === filter).map((i) => {
               const k = issueKey(i);
               return (
                 <article key={k} className="retro p-4">
@@ -135,6 +180,23 @@ export function ProfileView() {
 
       <ForYou languages={profile.languages} />
     </div>
+  );
+}
+
+function NameField({ value, onSave }: { value: string; onSave: (v: string) => void }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  return (
+    <input
+      value={v}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={() => v.trim() !== value && onSave(v.trim())}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      maxLength={40}
+      placeholder="Your name"
+      aria-label="Your display name"
+      className="font-display mt-2 block w-full max-w-md border-b-[3px] border-dashed border-ink/40 bg-transparent text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.05] outline-none placeholder:text-ink/40 focus:border-ink"
+    />
   );
 }
 

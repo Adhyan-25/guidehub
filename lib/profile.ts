@@ -27,7 +27,14 @@ export interface SavedIssue {
 export interface Profile {
   languages: string[];
   saved: SavedIssue[];
+  /** Display name shown when not signed in (signed in, the GitHub name is used). */
+  name?: string;
+  /** Chosen retro avatar (index into AVATAR_COUNT); unset = picked from the name. */
+  avatar?: number;
 }
+
+/** How many retro avatar styles there are to choose from. */
+export const AVATAR_COUNT = 12;
 
 export const EMPTY_PROFILE: Profile = { languages: [], saved: [] };
 
@@ -64,7 +71,9 @@ export function cleanProfile(x: unknown): Profile {
     });
     if (saved.length >= 200) break;
   }
-  return { languages, saved };
+  const name = str(p.name, 40).trim() || undefined;
+  const avatar = Number.isInteger(p.avatar) && (p.avatar as number) >= 0 && (p.avatar as number) < AVATAR_COUNT ? (p.avatar as number) : undefined;
+  return { languages, saved, name, avatar };
 }
 
 /** Most-used languages across a user's own recent repos (forks skipped). */
