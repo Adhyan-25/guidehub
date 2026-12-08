@@ -112,61 +112,56 @@ body {
 /* Text fields and dropdowns: no browser blue ring; the retro box itself lights up sun-yellow instead. */
 input:not([type="checkbox"]):not([type="radio"]):focus-visible,
 textarea:focus-visible,
-select:focus-visible {
+.retro-select:focus-visible {
   outline: none;
 }
-:is(input, textarea, select).retro-sm:focus-visible,
+:is(input, textarea).retro-sm:focus-visible,
+.retro-select:focus-visible,
+.retro-select[aria-expanded="true"],
 :is(.retro, .retro-sm):has(> :is(input, textarea):focus-visible) {
   box-shadow:
     0 0 0 3px var(--color-sun),
     4px 4px 0 3px var(--color-ink);
 }
 
-select,
-select.retro-sm {
-  appearance: none;
-  cursor: pointer;
+/* RetroSelect (components/RetroSelect.tsx) */
+.retro-select {
+  display: flex;
+  width: 100%;
   align-items: center;
-  padding-left: 0.75rem !important;
-  padding-right: 2rem !important;
+  cursor: pointer;
+  padding: 0 2rem 0 0.75rem;
+  text-align: left;
+  font-weight: 600;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%2323212e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
-  font-weight: 600;
 }
-/* Where the browser allows it, the open list gets the retro look too. */
-@supports (appearance: base-select) {
-  select,
-  ::picker(select) {
-    appearance: base-select;
-  }
-  select::picker-icon {
-    display: none;
-  }
-  ::picker(select) {
-    margin-top: 6px;
-    border: 2px solid var(--color-ink);
-    border-radius: 14px;
-    background: var(--color-card);
-    box-shadow: 3px 3px 0 var(--color-ink);
-    padding: 4px;
-  }
-  option {
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-weight: 600;
-  }
-  option:hover,
-  option:focus-visible {
-    background: var(--color-sun-soft);
-    outline: none;
-  }
-  option:checked {
-    background: var(--color-sun);
-  }
-  option::checkmark {
-    display: none;
-  }
+.retro-select[aria-expanded="true"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 6.5 6 2l4.5 4.5' fill='none' stroke='%2323212e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.retro-list {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  min-width: 100%;
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 16px;
+  background-color: var(--color-card);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  padding: 5px;
+  animation: rise-in 0.14s ease-out;
+}
+.retro-list > li {
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: 11px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .code {

@@ -16,6 +16,7 @@ import { ContributeView } from "./views/Contribute";
 import { ExploreView } from "./views/Explore";
 import { ProfileView } from "./views/Profile";
 import { AccountButton } from "./account";
+import { RetroSelect } from "./RetroSelect";
 
 export function GuideHub() {
   return (
@@ -78,21 +79,16 @@ function Shell() {
             <NavItem active={isHome} icon="home" label="Guides" onClick={() => go("home")} />
             <NavItem active={view === "explore"} icon="search" label="Explore GitHub" onClick={() => go("explore")} />
             <NavItem active={view === "profile"} icon="heart" label="My profile" onClick={() => go("profile")} />
-            <label className="hidden px-1 pt-5 lg:block">
-              <span className="px-2 text-[11px] text-muted">Current guide</span>
-              <select
+            <div className="hidden px-1 pt-5 lg:block">
+              <p className="mb-1 px-2 text-[11px] text-muted">Current guide</p>
+              <RetroSelect
+                label="Switch guide"
                 value={repo.slug}
-                onChange={(e) => void selectRepo(e.target.value, NAV.some((n) => n.view === view) ? view : "overview")}
-                className="retro-sm mt-1 h-10 w-full truncate text-[13px]"
-                aria-label="Switch guide"
-              >
-                {guides.map((g) => (
-                  <option key={g.slug} value={g.slug} title={`${g.owner}/${g.name}`}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={guides.map((g) => ({ value: g.slug, label: g.name, title: `${g.owner}/${g.name}` }))}
+                onChange={(s) => void selectRepo(s, NAV.some((n) => n.view === view) ? view : "overview")}
+                className="h-10 text-[13px]"
+              />
+            </div>
             {NAV.map((n) => (
               <NavItem key={n.view} active={view === n.view} icon={n.icon} label={n.label} onClick={() => go(n.view)} />
             ))}

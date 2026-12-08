@@ -7,6 +7,7 @@ import { ago, compact } from "../live";
 import { Reveal } from "../reveal";
 import { STATIC_PREVIEW, useGuide } from "../state";
 import { Icon } from "../ui";
+import { RetroSelect } from "../RetroSelect";
 
 type Load = { status: "loading" } | { status: "ok"; data: ExploreResult } | { status: "error"; message: string; webUrl?: string };
 
@@ -134,27 +135,27 @@ export function ExploreView() {
         ))}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-        <label className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="font-semibold">Sort</span>
-          <select value={x.sort} onChange={(e) => set({ sort: e.target.value as ExploreQuery["sort"] })} className="retro-sm h-9 px-2">
-            {SORTS.filter((s) => s.modes.includes(x.mode)).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <RetroSelect
+            label="Sort"
+            value={x.sort ?? "best"}
+            options={SORTS.filter((s) => s.modes.includes(x.mode)).map((s) => ({ value: s.id, label: s.label }))}
+            onChange={(sort) => set({ sort: sort as ExploreQuery["sort"] })}
+            className="h-9 min-w-36"
+          />
+        </div>
         {x.mode === "repos" && (
-          <label className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <span className="font-semibold">Min stars</span>
-            <select value={x.minStars} onChange={(e) => set({ minStars: Number(e.target.value) })} className="retro-sm h-9 px-2">
-              {[0, 50, 100, 500, 1000, 5000].map((n) => (
-                <option key={n} value={n}>
-                  {n ? `${compact(n)}+` : "Any"}
-                </option>
-              ))}
-            </select>
-          </label>
+            <RetroSelect
+              label="Min stars"
+              value={x.minStars ?? 0}
+              options={[0, 50, 100, 500, 1000, 5000].map((n) => ({ value: n, label: n ? `${compact(n)}+` : "Any" }))}
+              onChange={(minStars) => set({ minStars: Number(minStars) })}
+              className="h-9 min-w-24"
+            />
+          </div>
         )}
         {load.status === "ok" && load.data.snapshotAt && (
           <span className="tag bg-sun-soft !whitespace-normal" title="This hosted preview can't call GitHub, so it shows real GitHub search results saved on this date. Run GuideHub for live results.">

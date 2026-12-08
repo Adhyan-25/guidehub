@@ -9,6 +9,7 @@ import { Reveal } from "../reveal";
 import { STATIC_PREVIEW, useGuide } from "../state";
 import { Icon, Progress, UserAvatar } from "../ui";
 import { search } from "./Explore";
+import { RetroSelect } from "../RetroSelect";
 
 const STATUS_COLOR: Record<IssueStatus, string> = { saved: "bg-cream", working: "bg-sky", pr: "bg-lilac", done: "bg-mint" };
 
@@ -156,16 +157,15 @@ export function ProfileView() {
                         <span className="code text-muted">#{i.number}</span> {i.title}
                       </a>
                     </div>
-                    <label className="flex items-center gap-2 text-sm">
-                      <span className="sr-only">Status</span>
-                      <select value={i.status} onChange={(e) => setStatus(k, e.target.value as IssueStatus)} className={`retro-sm h-9 px-2 font-semibold ${STATUS_COLOR[i.status]}`}>
-                        {ISSUE_STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {STATUS_LABEL[s]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <div className="text-sm">
+                      <RetroSelect
+                        label="Status"
+                        value={i.status}
+                        options={ISSUE_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
+                        onChange={(s) => setStatus(k, s as IssueStatus)}
+                        className={`h-9 min-w-32 ${STATUS_COLOR[i.status]}`}
+                      />
+                    </div>
                     <button onClick={() => remove(k)} className="text-sm underline underline-offset-2" aria-label={`Remove ${i.title}`}>
                       Remove
                     </button>
