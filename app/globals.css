@@ -309,3 +309,8 @@ textarea:focus-visible,
 @supports not (animation-timeline: scroll()) {
   .scroll-progress { display: none; }
 }
+
+/* Grid cards never push wider than their column (long names, code, URLs), so nothing gets cut off on phones. */
+.grid > * {
+  min-width: 0;
+}

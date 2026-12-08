@@ -62,6 +62,9 @@ function Shell() {
   useEffect(() => {
     if (inGuide) setNoGuide(false);
   }, [inGuide]);
+  // Phones: the sidebar folds into a menu that closes after each pick.
+  const [menu, setMenu] = useState(false);
+  useEffect(() => setMenu(false), [view, repo.slug, noGuide]);
   const isWide = isHome || view === "explore" || view === "profile" || view === "communities";
 
   return (
@@ -78,15 +81,25 @@ function Shell() {
             <button onClick={() => go("home")} className="text-[1.65rem] leading-none" style={{ fontFamily: "var(--font-logo)" }}>
               GuideHub<span className="text-sun">.</span>
             </button>
+            <button
+              onClick={() => setMenu((m) => !m)}
+              aria-expanded={menu}
+              aria-controls="site-menu"
+              aria-label={menu ? "Close menu" : "Open menu"}
+              className={`retro-sm grid h-11 w-11 place-items-center lg:hidden ${menu ? "!bg-sun" : ""}`}
+            >
+              <Icon name="menu" size={20} />
+            </button>
           </div>
+          <div id="site-menu" className={`${menu ? "flex" : "hidden"} flex-col lg:flex lg:flex-1`}>
           <div className="px-4 pt-3 lg:px-5">
             <AccountButton go={go} />
           </div>
-          <nav className="scroll-thin flex gap-1.5 overflow-x-auto px-4 pb-3 pt-2 lg:mt-6 lg:flex-col lg:gap-2 lg:overflow-visible" aria-label="Main">
+          <nav className="flex flex-col gap-2 px-4 pb-4 pt-3 lg:mt-6 lg:pb-3 lg:pt-2" aria-label="Main">
             <NavItem active={isHome} icon="home" label="Guides" onClick={() => go("home")} />
             <NavItem active={view === "explore"} icon="search" label="Explore GitHub" onClick={() => go("explore")} />
             <NavItem active={view === "profile"} icon="heart" label="My profile" onClick={() => go("profile")} />
-            <div className="hidden px-1 pt-5 lg:block">
+            <div className="px-1 pt-5">
               <p className="mb-1 px-2 text-[11px] text-muted">Current guide</p>
               <RetroSelect
                 label="Switch guide"
@@ -107,6 +120,7 @@ function Shell() {
           </nav>
           <div className="mt-auto hidden p-5 lg:block [@media(max-height:820px)]:!hidden">
             <ImportPromo />
+          </div>
           </div>
           </div>
         </aside>
