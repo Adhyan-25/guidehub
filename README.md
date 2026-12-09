@@ -4,12 +4,49 @@
 
 GuideHub reads a repository at one exact commit and builds a guide for newcomers: an overview, a reading path, an architecture map, a file explorer and codebase Q&A. Every claim links to the file and lines it came from. It also helps you find where to contribute: newcomer issues mapped to files, open source communities opening new projects, and Google Summer of Code repos.
 
-![CI](https://github.com/anshika-sharma-ya/guidehub/actions/workflows/ci.yml/badge.svg)
-![Next.js](https://img.shields.io/badge/Next.js-16-black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Node](https://img.shields.io/badge/Node-20%2B-339933)
+[![Live demo](https://img.shields.io/badge/live-guidehub--app.vercel.app-f5c542?style=flat)](https://guidehub-app.vercel.app)
+[![CI](https://github.com/anshika-sharma-ya/guidehub/actions/workflows/ci.yml/badge.svg)](https://github.com/anshika-sharma-ya/guidehub/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Node](https://img.shields.io/badge/Node-20%2B-339933?logo=node.js&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-optional-4169e1?logo=postgresql&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-102%20passing-brightgreen)
+[![Stars](https://img.shields.io/github/stars/anshika-sharma-ya/guidehub?style=flat)](https://github.com/anshika-sharma-ya/guidehub/stargazers)
 
-![GuideHub home: paste a GitHub URL and build a guide](docs/screenshots/home.png)
+## Preview
+
+**Try it live: [guidehub-app.vercel.app](https://guidehub-app.vercel.app)** (paste any public GitHub URL, or open a sample guide)
+
+[![GuideHub home: paste a GitHub URL and build a guide](docs/screenshots/home.png)](https://guidehub-app.vercel.app)
+
+| Ask the codebase: answer + the exact cited lines | Contribute: help spots found in the code |
+| --- | --- |
+| ![Ask view answering "Where does the expiry digest run?" with cited lines](docs/screenshots/ask.png) | ![Contribute view with TODOs, untested files and docs gaps](docs/screenshots/contribute.png) |
+
+<sub>Ask and Contribute shots use the bundled sample repo `pantry-api` with no API key (offline answer mode).</sub>
+
+## At a glance
+
+| | |
+| --- | --- |
+| Views | 12: Home, Overview, Reading path, Architecture, Files, Ask, Contribute, Communities, Explore, Directory, Compare, Profile |
+| Tests | 102 passing (Vitest, including Postgres search tests) |
+| Q&A search quality | Hybrid search hit@3: **92%** on specific questions, **67%** on vague ones vs 17% for keyword-only BM25 (`npm run eval:qa`) |
+| Unanswerable questions | 2 of 2 in the eval set correctly answered with "no evidence" |
+| Keys needed | 0. Claude adds model-written notes; a GitHub token raises rate limits |
+| Storage | Postgres (`DATABASE_URL`) or plain JSON files |
+| CI | Type check, tests with Postgres, Q&A eval, build, static preview and Docker build on every push |
+
+## Why GuideHub instead of...
+
+| | Reading the README | Pasting code into a chatbot | GuideHub |
+| --- | --- | --- | --- |
+| Covers the whole repo | Only what the author wrote | Only what fits in the paste | Every source file at one commit, filtered and indexed |
+| Can you check it? | Often out of date | Answers can't be traced | Every claim links to the file and line range; citations the app can't verify are dropped |
+| When it doesn't know | Silent | May guess | Says "no evidence found" |
+| Pinned to a version | No | No | Shows the exact commit; **Check for updates** re-indexes only changed files |
+| Where to start contributing | Search issues yourself | Not covered | Good-first issues mapped to files, TODOs, untested and undocumented code, GSoC and foundation repos |
+| Cost to run | Free | Needs an AI account | Works with no keys at all |
 
 ---
 
