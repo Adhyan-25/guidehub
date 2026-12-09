@@ -317,3 +317,28 @@ textarea:focus-visible,
   min-width: 0;
 }
 
+
+/* GuideHub reading room: a quiet canvas and a dark index, with the existing yellow accent. */
+.guide-home, .guide-panel, .guide-field, .guide-question, .guide-code {
+  border: 1px solid #cfc9bb;
+  background: #fffaf0;
+  border-radius: 12px;
+}
+.guide-home { background: #f7efdb; border-radius: 20px; }
+.guide-kicker { color: #615638; font-size: .75rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+.guide-index { color: #fffaf0; background: #252432; border-radius: 14px; padding: clamp(1rem, 3vw, 1.75rem); }
+.guide-index .guide-kicker { color: #f9c440; }
+.guide-field:hover { border-color: #776d53; }
+.guide-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  background: #f9c440; color: #23212e; border: 1px solid #9d720c;
+  border-radius: 10px; font-weight: 750; cursor: pointer;
+}
+.guide-primary:hover:not(:disabled) { background: #f2b72c; }
+.guide-primary:disabled { opacity: .55; cursor: wait; }
+.guide-question { background: #eee8fb; }
+.guide-sources { border-top: 1px solid #cfc9bb; }
+.guide-code { background: #f5efdf; }
+.guide-home :focus-visible, .guide-ask :focus-visible { outline: 2px solid #5b3c8c; outline-offset: 3px; }
+.guide-field:focus-within { outline: 2px solid #5b3c8c; outline-offset: 2px; }
+.guide-field input:focus-visible { outline: none; }

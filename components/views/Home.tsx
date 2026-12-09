@@ -117,25 +117,18 @@ export function HomeView() {
   return (
     <div className="space-y-20 sm:space-y-28">
       {/* ---------- hero ---------- */}
-      <section className="retro relative flex min-h-[min(78dvh,720px)] flex-col justify-center overflow-hidden !bg-sun-soft">
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
-          <div className="float absolute -right-12 -top-14 h-56 w-56 rounded-full border-[2.5px] border-ink bg-sun" />
-          <div className="float absolute right-28 top-24 h-24 w-20 rounded-lg border-[2.5px] border-ink bg-card shadow-[4px_4px_0_var(--color-ink)]" style={{ ["--r" as string]: "12deg", animationDelay: "-1s" }} />
-          <div className="float absolute right-10 top-40 h-24 w-20 rounded-lg border-[2.5px] border-ink bg-rose shadow-[4px_4px_0_var(--color-ink)]" style={{ ["--r" as string]: "-7deg", animationDelay: "-2.5s" }} />
-          <div className="float absolute bottom-10 right-40 h-16 w-16 rounded-full border-[2.5px] border-ink bg-sky" style={{ animationDelay: "-3.5s" }} />
-          <div className="float absolute bottom-24 right-12 h-10 w-28 rounded-full border-[2.5px] border-ink bg-mint" style={{ ["--r" as string]: "8deg", animationDelay: "-1.8s" }} />
-        </div>
-        <div className="relative p-6 sm:p-10 md:pr-[300px]">
-          <span className="tag bg-card !whitespace-normal">For new contributors and the maintainers who want them</span>
+      <section className="guide-home grid gap-8 p-5 sm:p-9 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,.58fr)] lg:items-center">
+        <div className="min-w-0">
+          <p className="guide-kicker">The open-source reading room</p>
           <h1 className="font-display mt-4 max-w-[16ch] text-[clamp(2.4rem,6vw,4.6rem)] leading-[0.98] [text-wrap:balance]">
-            Read any codebase like you <span className="marker">wrote it.</span>
+            Find your way into a new codebase.
           </h1>
           <p className="mt-5 max-w-[54ch] text-[17px]">
-            Paste a public GitHub repo. GuideHub maps it, answers your questions with the exact lines as proof, and shows where you can help first.
+            Turn a public GitHub repository into a reading guide. Find entry points, ask questions with source citations, and see where you can contribute.
           </p>
           {!job ? (
             <form onSubmit={start} className="mt-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
-              <label className="retro-sm flex h-14 min-h-14 min-w-0 shrink-0 items-center gap-2 pl-4 pr-2 sm:flex-1">
+              <label className="guide-field flex h-14 min-w-0 items-center gap-2 px-4 sm:flex-1">
                 <Icon name="git" />
                 <input
                   value={url}
@@ -148,7 +141,7 @@ export function HomeView() {
                   aria-label="GitHub repository URL"
                 />
               </label>
-              <button className="btn btn-sun h-14 !px-6 !text-base" type="submit">
+              <button className="guide-primary h-14 px-5" type="submit">
                 Build guide
               </button>
             </form>
@@ -201,12 +194,24 @@ export function HomeView() {
             ))}
           </dl>
         </div>
-        <a href="#how" onClick={(e) => { e.preventDefault(); document.getElementById("how")?.scrollIntoView({ behavior: "smooth" }); }} className="nudge absolute bottom-4 left-1/2 hidden -translate-x-1/2 flex-col items-center text-xs font-semibold sm:flex">
-          Scroll
-          <span className="mt-1 grid h-8 w-8 place-items-center rounded-full border-2 border-ink bg-card">
-            <Icon name="back" size={16} className="-rotate-90" />
-          </span>
-        </a>
+        <aside aria-label="What a guide includes" className="guide-index">
+          <p className="guide-kicker">Inside a guide</p>
+          <ol className="mt-4">
+            {[
+              ["01", "Map the repo", "See the entry points and how modules fit together."],
+              ["02", "Check the source", "Open the exact file and lines behind an answer."],
+              ["03", "Find a first issue", "See where the project could use your help."],
+            ].map(([n, title, detail]) => (
+              <li key={n} className="grid grid-cols-[auto_1fr] gap-4 border-t border-white/20 py-4">
+                <span aria-hidden="true" className="code text-sm text-sun">{n}</span>
+                <div>
+                  <p className="font-semibold">{title}</p>
+                  <p className="mt-1 text-sm text-white/75">{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </section>
 
       {/* ---------- how it works ---------- */}
