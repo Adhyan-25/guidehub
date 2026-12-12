@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { importEdges } from "@/lib/import/analyze";
 import type { Module, Repo } from "@/lib/types";
 import { useGuide } from "../state";
@@ -42,11 +42,11 @@ export function fileEdges(repo: Repo): { from: string; to: string; line: number 
 }
 
 /** Roll file edges up to module → module links (with every import that makes up each link). */
-export function moduleLinks(repo: Repo): ModuleLink[] {
+function moduleLinks(modules: Module[], edges: ReturnType<typeof fileEdges>): ModuleLink[] {
   const modOf = new Map<string, string>();
-  for (const m of repo.modules) for (const p of m.paths) modOf.set(p, m.id);
+  for (const m of modules) for (const p of m.paths) modOf.set(p, m.id);
   const links = new Map<string, ModuleLink>();
-  for (const e of fileEdges(repo)) {
+  for (const e of edges) {
     const a = modOf.get(e.from);
     const b = modOf.get(e.to);
     if (!a || !b || a === b) continue;
@@ -59,7 +59,8 @@ export function moduleLinks(repo: Repo): ModuleLink[] {
 
 export function ArchitectureView() {
   const { repo, openFile } = useGuide();
-  const links = moduleLinks(repo);
+  const imports = useMemo(() => fileEdges(repo), [repo]);
+  const links = moduleLinks(repo.modules, imports);
   // Arrows follow real import lines when there are any; otherwise the module list's own dependsOn.
   const mods = links.length ? repo.modules.map((m) => ({ ...m, dependsOn: links.filter((l) => l.from === m.id).map((l) => l.to) })) : repo.modules;
   const layers = layerModules(mods);
@@ -67,7 +68,7 @@ export function ArchitectureView() {
   const countOf = (a: string, b: string) => links.find((l) => l.from === a && l.to === b)?.imports.length ?? 0;
   const hubs = (() => {
     const n = new Map<string, number>();
-    for (const e of fileEdges(repo)) n.set(e.to, (n.get(e.to) ?? 0) + 1);
+    for (const e of imports) n.set(e.to, (n.get(e.to) ?? 0) + 1);
     return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   })();
   const wrap = useRef<HTMLDivElement>(null);
